@@ -1,0 +1,2733 @@
+{{define "content"}}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Programación de Carga</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Datepicker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanillajs-datepicker@1.2.0/dist/css/datepicker-bs5.min.css"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+ <style>
+
+/* ===== PROGRAMACION DE CARGA ===== */
+
+.page{
+flex:1;
+padding:26px;
+display:flex;
+flex-direction:column;
+gap:22px;
+}
+
+/* ===== TARJETAS ===== */
+
+.card{
+background:#ffffff;
+border-radius:14px;
+padding:22px;
+border:1px solid #e5e7eb;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+/* ===== TITULO ===== */
+
+.card h1{
+font-size:20px;
+font-weight:600;
+color:#111827;
+margin-bottom:10px;
+}
+
+/* ===== FILTROS ===== */
+
+.filters{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+align-items:center;
+margin-top:6px;
+}
+
+/* ===== INPUTS ===== */
+
+.ipt{
+padding:10px 12px;
+border-radius:8px;
+border:1px solid #d1d5db;
+background:white;
+color:#111827;
+font-size:13px;
+transition:all .2s;
+}
+
+.ipt:focus{
+outline:none;
+border-color:#22c55e;
+box-shadow:0 0 0 2px rgba(34,197,94,0.2);
+}
+
+.ipt-date{
+width:190px;
+}
+
+/* ===== BOTONES ===== */
+
+.btn{
+display:inline-flex;
+align-items:center;
+gap:6px;
+padding:9px 15px;
+border-radius:8px;
+font-size:13px;
+cursor:pointer;
+border:none;
+font-weight:500;
+transition:.2s;
+}
+
+.btn-primary{
+background:#22c55e;
+color:white;
+}
+
+.btn-primary:hover{
+background:#16a34a;
+}
+
+.btn-soft{
+background:#f3f4f6;
+color:#111827;
+}
+
+.btn-soft:hover{
+background:#e5e7eb;
+}
+
+.btn-outline{
+border:1px solid #d1d5db;
+background:white;
+color:#111827;
+}
+
+.btn-outline:hover{
+background:#f3f4f6;
+}
+
+.btn-danger{
+background:#dc2626;
+color:white;
+}
+
+.btn-gray{
+background:#334155;
+color:white;
+}
+
+/* ===== BOTONES ICONO ===== */
+
+.icon-btn{
+padding:6px;
+border-radius:6px;
+border:1px solid #e5e7eb;
+background:white;
+cursor:pointer;
+}
+
+.icon-btn:hover{
+background:#f3f4f6;
+}
+
+/* ===== TABLA ===== */
+
+.table-wrapper{
+width:100%;
+overflow-x:auto;
+border-radius:10px;
+}
+
+/* ===== MODALES DE COMPRA Y VENTA: TABLAS CON BORDES ===== */
+#modalCompra .modal-card,
+#modalVenta .modal-card{
+  width:98vw;
+  max-width:1600px;
+  max-height:94vh;
+}
+
+#modalCompra .modal-body,
+#modalVenta .modal-body{
+  overflow:auto;
+  padding:18px 20px;
+}
+
+#modalCompra .table-wrapper,
+#modalVenta .table-wrapper{
+  width:100%;
+  overflow-x:auto;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+}
+
+#modalCompra table,
+#modalVenta table{
+  min-width:950px;
+  width:100%;
+  table-layout:auto;
+  border-collapse:collapse;
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+}
+
+#modalCompra thead th,
+#modalVenta thead th{
+  padding:12px 10px;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:700;
+  color:#1e293b;
+  background:#eaf0f7;
+  border:1px solid #cbd5e1;
+  border-bottom:2px solid #94a3b8;
+  text-align:left;
+}
+
+#modalCompra tbody td,
+#modalCompra tfoot td,
+#modalVenta tbody td,
+#modalVenta tfoot td{
+  padding:10px 12px;
+  white-space:nowrap;
+  font-size:12px;
+  border:1px solid #cbd5e1;
+  vertical-align:middle;
+}
+
+#modalCompra tbody tr:nth-child(even),
+#modalVenta tbody tr:nth-child(even){
+  background:#f8fafc;
+}
+
+#modalCompra tbody tr:hover,
+#modalVenta tbody tr:hover{
+  background:#eff6ff;
+}
+
+#modalCompra tfoot td,
+#modalVenta tfoot td{
+  background:#f1f5f9;
+  border-top:2px solid #94a3b8;
+  font-weight:600;
+}
+
+#modalCompra td.num,
+#modalCompra tfoot td:last-child,
+#modalVenta td.num,
+#modalVenta tfoot td:last-child{
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Dar espacio a los textos largos del detalle de venta */
+#modalVenta table{ min-width:1250px; }
+#modalVenta th:nth-child(2),
+#modalVenta td:nth-child(2){ min-width:180px; white-space:normal; }
+#modalVenta th:nth-child(3),
+#modalVenta td:nth-child(3){ min-width:220px; white-space:normal; }
+#modalVenta th:nth-child(4),
+#modalVenta td:nth-child(4){ min-width:150px; white-space:normal; }
+
+@media (max-width: 900px){
+  #modalCompra .modal-card,
+  #modalVenta .modal-card{
+    width:99vw;
+    max-height:96vh;
+  }
+  #modalCompra .modal-body,
+  #modalVenta .modal-body{
+    padding:12px;
+  }
+}
+
+#tablaCarga{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+background:white;
+}
+
+#tablaCarga thead{
+background:#0f172a;
+}
+
+#tablaCarga th{
+padding:13px;
+color:#e5e7eb;
+font-size:11px;
+font-weight:600;
+text-transform:uppercase;
+letter-spacing:.04em;
+}
+
+#tablaCarga td{
+padding:12px;
+border-bottom:1px solid #e5e7eb;
+color:#111827;
+}
+
+#tablaCarga tbody tr{
+transition:background .15s;
+}
+
+#tablaCarga tbody tr:hover{
+background:#f9fafb;
+}
+
+/* ===== ESTADOS ===== */
+
+#tablaCarga tbody tr[data-estado="PENDIENTE LIQUIDAR"]{
+background:#fee2e2;
+border-left:5px solid #dc2626;
+}
+
+#tablaCarga tbody tr[data-estado="TRANSITO"]{
+background:#ffedd5;
+border-left:5px solid #f97316;
+}
+
+#tablaCarga tbody tr[data-estado="LIQUIDADO"]{
+background:#ecfdf5;
+border-left:5px solid #22c55e;
+}
+
+/* ===== MODALES GENERALES ===== */
+
+.modal-backdrop{
+position:fixed;
+inset:0;
+display:none;
+align-items:center;
+justify-content:center;
+background:rgba(15,23,42,0.65);
+backdrop-filter: blur(6px);
+z-index:999999;
+}
+
+.modal-backdrop.flex{
+display:flex;
+}
+
+.modal-card{
+background:white;
+border-radius:14px;
+box-shadow:0 20px 50px rgba(0,0,0,0.35);
+max-width:1100px;
+width:95%;
+max-height:92vh;
+display:flex;
+flex-direction:column;
+}
+
+.modal-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:16px;
+border-bottom:1px solid #e5e7eb;
+}
+
+.modal-body{
+padding:16px;
+overflow:auto;
+}
+
+.modal-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px;
+border-top:1px solid #e5e7eb;
+}
+
+/* ===== AUTH MODAL PREMIUM ===== */
+
+.auth-card{
+width:420px;
+border-radius:18px;
+overflow:hidden;
+background:rgba(255,255,255,0.08);
+backdrop-filter: blur(14px);
+border:1px solid rgba(255,255,255,0.15);
+box-shadow:0 25px 60px rgba(0,0,0,0.5);
+animation:scaleIn .25s ease;
+color:white;
+}
+
+@keyframes scaleIn{
+from{
+opacity:0;
+transform:translateY(20px) scale(0.95);
+}
+to{
+opacity:1;
+transform:translateY(0) scale(1);
+}
+}
+
+.auth-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:16px 18px;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.auth-title{
+display:flex;
+flex-direction:column;
+}
+
+.auth-title strong{
+font-size:15px;
+}
+
+.auth-sub{
+font-size:11px;
+opacity:0.7;
+}
+
+.ctx-pill{
+background:rgba(34,197,94,0.2);
+color:#22c55e;
+font-size:11px;
+padding:4px 10px;
+border-radius:999px;
+font-weight:600;
+}
+
+.auth-body{
+padding:18px;
+display:flex;
+flex-direction:column;
+gap:14px;
+}
+
+.hint{
+display:flex;
+gap:8px;
+align-items:center;
+font-size:12px;
+background:rgba(255,255,255,0.05);
+padding:10px;
+border-radius:10px;
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.field{
+display:flex;
+flex-direction:column;
+gap:4px;
+}
+
+.label{
+font-size:11px;
+color:rgba(255,255,255,0.7);
+}
+
+.input-wrap{
+display:flex;
+align-items:center;
+gap:8px;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:10px;
+padding:10px;
+transition:.2s;
+}
+
+.input-wrap:focus-within{
+border-color:#22c55e;
+box-shadow:0 0 0 2px rgba(34,197,94,0.2);
+}
+
+.auth-input{
+background:transparent;
+border:none;
+outline:none;
+color:white;
+font-size:13px;
+flex:1;
+}
+
+.auth-input::placeholder{
+color:rgba(255,255,255,0.4);
+}
+
+.pw-toggle{
+background:none;
+border:none;
+cursor:pointer;
+opacity:0.7;
+}
+
+.pw-toggle:hover{
+opacity:1;
+}
+
+.auth-error{
+font-size:12px;
+color:#f87171;
+min-height:14px;
+}
+
+.auth-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 16px;
+border-top:1px solid rgba(255,255,255,0.08);
+}
+
+.auth-btn{
+display:flex;
+align-items:center;
+gap:6px;
+padding:8px 14px;
+border-radius:10px;
+font-size:12px;
+cursor:pointer;
+border:none;
+transition:.2s;
+}
+
+.auth-btn.view{
+background:rgba(255,255,255,0.08);
+color:white;
+}
+
+.auth-btn.view:hover{
+background:rgba(255,255,255,0.15);
+}
+
+.auth-btn.cancel{
+background:rgba(255,255,255,0.08);
+color:white;
+}
+
+.auth-btn.cancel:hover{
+background:rgba(255,255,255,0.15);
+}
+
+.auth-btn.approve{
+background:#22c55e;
+color:white;
+font-weight:600;
+}
+
+.auth-btn.approve:hover{
+background:#16a34a;
+}
+
+.auth-close{
+background:none;
+border:none;
+cursor:pointer;
+opacity:0.7;
+}
+
+.auth-close:hover{
+opacity:1;
+}
+.datepicker {
+  z-index: 9999999 !important;
+}
+
+.datepicker-dropdown {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.datepicker-cell {
+  color: #111827 !important;
+}
+
+.datepicker-cell:hover {
+  background: #22c55e !important;
+  color: white !important;
+}
+
+.datepicker-cell.selected {
+  background: #16a34a !important;
+  color: white !important;
+}
+
+/* ===== NOTIFICACIONES PEQUEÑAS (TOAST) ===== */
+.toast-notificacion{
+  position:fixed;
+  top:auto;
+  right:24px;
+  bottom:24px;
+  z-index:10000000;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  max-width:min(420px, calc(100vw - 40px));
+  padding:15px 18px;
+  border:1px solid #bbf7d0;
+  border-radius:14px;
+  background:#ffffff;
+  color:#166534;
+  box-shadow:0 18px 45px rgba(15,23,42,.20);
+  font-size:13px;
+  font-weight:600;
+  opacity:0;
+  transform:translateY(12px) scale(.98);
+  pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.toast-notificacion.visible{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.toast-notificacion.error{
+  border-color:#fecaca;
+  color:#b91c1c;
+}
+.toast-notificacion .toast-icono{
+  width:22px;
+  height:22px;
+  flex-shrink:0;
+  padding:3px;
+  border-radius:50%;
+  background:#dcfce7;
+}
+@media(max-width:600px){
+  .toast-notificacion{right:12px;bottom:12px;left:12px;max-width:none;}
+}
+
+
+
+/* =========================================================
+   RESPONSIVE: TABLETAS Y DISPOSITIVOS MOVILES
+   Ajustes visuales sin modificar la logica de la pagina.
+   ========================================================= */
+
+/* Evita desbordamientos horizontales */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Fondo: en pantallas pequeñas se prioriza una imagen centrada
+   y desplazamiento normal para evitar recortes extraños */
+@media (max-width: 768px) {
+  body {
+    background-position: center top !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+    background-attachment: scroll !important;
+  }
+
+  .page {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .card {
+    min-width: 0;
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .card h1 {
+    font-size: 18px;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .filters .ipt-date {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters button {
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #tablaCarga {
+    min-width: 1050px;
+  }
+
+  /* Los modales ocupan el espacio disponible sin salirse de pantalla */
+  .modal-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-card,
+  #modalCompra .modal-card,
+  #modalVenta .modal-card,
+  #modalForm .modal-card,
+  #modalProductos .modal-card,
+  #modalUpload .modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-height: calc(100vh - 20px) !important;
+    margin: auto;
+    border-radius: 13px;
+    min-width: 0;
+  }
+
+  .modal-header {
+    flex: 0 0 auto;
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .modal-header h2,
+  .modal-header h3,
+  .modal-header strong {
+    font-size: 15px !important;
+    line-height: 1.3;
+  }
+
+  .modal-body,
+  #modalCompra .modal-body,
+  #modalVenta .modal-body {
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    overscroll-behavior: contain;
+  }
+
+  .modal-footer {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .modal-footer > div,
+  .modal-footer .left-actions,
+  .modal-footer .right-actions,
+  .modal-footer .always-actions {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 8px !important;
+    width: 100%;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+    white-space: normal;
+  }
+
+  /* Compra y venta: tabla desplazable, sin aplastar las columnas */
+  #modalCompra table {
+    min-width: 850px;
+  }
+
+  #modalVenta table {
+    min-width: 1100px;
+  }
+
+  #modalCompra .table-wrapper,
+  #modalVenta .table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Formulario: una columna, controles de ancho completo */
+  #modalForm .form-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 7px !important;
+  }
+
+  #modalForm .form-grid > * {
+    grid-column: 1 / -1 !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #modalForm .form-grid > label {
+    margin-top: 5px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  #modalForm .form-grid input,
+  #modalForm .form-grid select,
+  #modalForm .form-grid textarea,
+  #modalForm .form-grid .ipt {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  #modalForm .form-grid > div[style*="display:flex"] {
+    width: 100%;
+  }
+
+  #modalForm .modal-footer {
+    justify-content: stretch !important;
+  }
+
+  #modalForm #btnGuardarForm {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Modal de productos */
+  #modalProductos .modal-body > div:first-child {
+    width: 100%;
+  }
+
+  #modalProductos #prodSearch {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  #modalProductos table {
+    min-width: 560px;
+  }
+
+  /* Autorización */
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: calc(100dvh - 24px);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    border-radius: 16px;
+  }
+
+  .auth-header {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .auth-body {
+    padding: 15px;
+  }
+
+  .auth-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .auth-actions-left,
+  .auth-actions-right {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 8px;
+  }
+
+  .auth-actions-right {
+    justify-content: flex-end;
+  }
+
+  .auth-btn {
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  /* Modal de carga de PDF */
+  #modalUpload .modal-body > div[style*="display:flex"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px !important;
+  }
+
+  #modalUpload .modal-body > div[style*="display:flex"] button {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  #modalUpload #upChoose {
+    grid-column: 1 / -1;
+  }
+
+  #upFilename {
+    overflow-wrap: anywhere;
+  }
+
+  /* Notificaciones */
+  .toast-notificacion {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+    width: auto;
+  }
+}
+
+/* Telefonos pequeños */
+@media (max-width: 480px) {
+  .page {
+    padding: 8px;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filters button {
+    grid-column: auto;
+  }
+
+  .modal-backdrop {
+    padding: 6px;
+    align-items: flex-end;
+  }
+
+  .modal-card,
+  #modalCompra .modal-card,
+  #modalVenta .modal-card,
+  #modalForm .modal-card,
+  #modalProductos .modal-card,
+  #modalUpload .modal-card {
+    width: 100% !important;
+    max-height: calc(100dvh - 12px) !important;
+    max-height: calc(100vh - 12px) !important;
+    border-radius: 15px 15px 10px 10px;
+  }
+
+  .modal-header {
+    padding: 12px;
+  }
+
+  .modal-body,
+  #modalCompra .modal-body,
+  #modalVenta .modal-body {
+    padding: 10px;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 100%;
+  }
+
+  .ctx-pill {
+    max-width: 125px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .auth-footer {
+    align-items: stretch;
+  }
+
+  .auth-actions-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .auth-actions-left .auth-btn {
+    width: 100%;
+  }
+}
+
+/* Pantallas horizontales de movil: conserva altura util */
+@media (max-width: 900px) and (orientation: landscape) {
+  .modal-backdrop {
+    align-items: flex-start;
+  }
+
+  .modal-card,
+  .auth-card {
+    max-height: calc(100vh - 16px) !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <main class="page">
+    <!-- Topbar -->
+    <section class="card">
+      <div class="top-bar">
+        <h1>Programación de Carga</h1>
+      </div>
+
+      <form method="GET" action="/Ecoplanet/programacionCargaTabla" class="filters">
+        <input type="text" id="fechaInicio" name="fechaInicio" placeholder="Fecha inicio" class="ipt ipt-date" value="{{.fechaInicio}}" readonly/>
+        <input type="text" id="fechaFin" name="fechaFin" placeholder="Fecha fin" class="ipt ipt-date" value="{{.fechaFin}}" readonly/>
+        <button type="submit" class="btn btn-soft"><i data-lucide="search" class="w-4 h-4"></i>Buscar</button>
+      </form>
+    </section>
+
+    <!-- Tabla -->
+    <section class="card" style="padding:10px;">
+      <div class="table-wrapper">
+        <table id="tablaCarga">
+          <thead>
+            <tr>
+              <th>RUTA NO.</th>
+              <th>Proveedor material</th>
+              <th>Sucursal Pro. material</th>
+              <th>Dirección descarga</th>
+              <th>Observaciones</th>
+              <th>Fecha</th>
+              <th>Piloto</th>
+              <th>Placa</th>
+              <th>Proveedor servicio</th>
+              <th>Estado</th>
+              <th>Compra</th>
+              <th>Venta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .rutas}}
+            <tr data-estado="{{.Estado}}">
+              <td class="cell">{{.PlanNumero}}</td>
+              <td class="cell">{{.ProveedorMaterial}}</td>
+              <td class="cell">{{.SucursalMaterial}}</td>
+              <td class="cell">{{.DireccionDescarga}}</td>
+              <td class="cell">{{.Observaciones}}</td>
+              <td class="cell">{{.Fecha}}</td>
+              <td class="cell">{{.PilotoDPI}}</td>
+              <td class="cell">{{.Placa}}</td>
+              <td class="cell">{{.ProveedorServicio}}</td>
+              <td class="cell">{{.Estado}}</td>
+              <td class="cell">
+                <button type="button"
+                        class="open-compra-modal icon-btn {{if ne .EstadoCompra "HABILITADO"}}needs-auth{{end}}"
+                        data-plan="{{.PlanNumero}}"
+                        data-placa="{{.Placa}}"
+                        data-proveedor="{{.ProveedorMaterial}}"
+                        data-sucursal="{{.IdProveedorSucursal}}"
+                        data-auth="{{if eq .EstadoCompra "HABILITADO"}}0{{else}}1{{end}}"
+                        title="{{if eq .EstadoCompra "HABILITADO"}}Abrir Compra{{else}}Compra restringida (requiere credenciales){{end}}">
+                  <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                </button>
+              </td>
+              <td class="cell">
+                <button type="button"
+                        class="open-venta-modal icon-btn {{if ne .EstadoVenta "HABILITADO"}}needs-auth{{end}}"
+                        data-plan="{{.PlanNumero}}"
+                        data-placa="{{.Placa}}"
+                        data-proveedor="{{.ProveedorServicio}}"
+                        data-sucursal="{{.IdProveedorSucursal}}"
+                        data-auth="{{if eq .EstadoVenta "HABILITADO"}}0{{else}}1{{end}}"
+                        title="{{if eq .EstadoVenta "HABILITADO"}}Abrir Venta{{else}}Venta restringida (requiere credenciales){{end}}">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+            {{else}}
+            <tr><td colspan="12" class="cell" style="text-align:center;">No hay rutas disponibles</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== MODAL COMPRA ===== -->
+  <div id="modalCompra" class="modal-backdrop" aria-hidden="true">
+    <div class="glass modal-card">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <h2 style="margin:0;font-size:16px;">Detalle de Compra</h2>
+        </div>
+        <button id="cerrarModalCompra" class="icon-btn" title="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <p id="ctxCompra" style="margin:0 0 8px 0;color:#475569;font-size:12px;"></p>
+        <div class="table-wrapper">
+          <table class="min-w-full bg-white border border-slate-200" style="width:100%;border-radius:10px;overflow:hidden;">
+            <thead>
+              <tr>
+                <th class="head-cell">Acciones</th>
+                <th class="head-cell">Artículo</th>
+                <th class="head-cell">Orden compra</th>
+                <th class="head-cell">Pase salida</th>
+                <th class="head-cell">No. marchamo</th>
+                <th class="head-cell">No. báscula</th>
+                <th class="head-cell">Cantidad</th>
+                <th class="head-cell">Precio</th>
+                <th class="head-cell">Total</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyModalCompra"></tbody>
+            <tfoot>
+              <tr>
+                <td class="cell" colspan="8" style="text-align:right;font-weight:600;">Total a pagar</td>
+                <td class="cell total-accent" id="totalPagarCompra">0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="left-actions" style="display:flex;gap:8px;">
+          <button type="button" id="btnNuevoCompra" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Nuevo</button>
+        </div>
+
+        <!-- SIEMPRE visible -->
+        <div class="always-actions" style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="btnDescargarPDFCompra" class="btn btn-outline" title="Descargar PDF">
+            <i data-lucide="download" class="w-4 h-4"></i>Descargar PDF
+          </button>
+        </div>
+
+        <div class="right-actions" style="display:flex;gap:8px%;">
+          <button type="button" id="btnCargarPDFCompra" class="btn btn-outline"><i data-lucide="file-plus" class="w-4 h-4"></i>Cargar PDF</button>
+          <button type="button" id="btnEliminarPDFCompra" class="btn btn-outline"><i data-lucide="trash-2" class="w-4 h-4"></i>Eliminar PDF</button>
+          <button type="button" id="btnGuardarCompra" class="btn btn-soft"><i data-lucide="save" class="w-4 h-4"></i>Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL VENTA ===== -->
+  <div id="modalVenta" class="modal-backdrop" aria-hidden="true">
+    <div class="glass modal-card" style="max-width:1600px;width:98vw;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <h2 style="margin:0;font-size:16px;">Detalle de Venta</h2>
+        </div>
+        <button id="cerrarModalVenta" class="icon-btn" title="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <p id="ctxVenta" style="margin:0 0 8px 0;color:#475569;font-size:12px;"></p>
+        <div class="table-wrapper">
+          <table class="min-w-full bg-white border border-slate-200" style="width:100%;border-radius:10px;overflow:hidden;">
+            <thead>
+  <tr>
+    <th class="head-cell">Acciones</th>
+    <th class="head-cell">Artículo</th>
+    <th class="head-cell">Cliente</th>
+    <th class="head-cell">Sucursal</th>
+    <th class="head-cell">Orden compra</th>
+    <th class="head-cell">Pase salida</th>
+    <th class="head-cell">No. marchamo</th>
+    <th class="head-cell">No. báscula</th>
+    <th class="head-cell">Cantidad</th>
+    <th class="head-cell">Precio</th>
+    <th class="head-cell">Total</th>
+  </tr>
+</thead>
+            <tbody id="tbodyModalVenta"></tbody>
+            <tfoot>
+              <tr>
+                <td class="cell" colspan="10" style="text-align:right;font-weight:600;">Total a pagar</td>
+                <td class="cell" id="totalPagarVenta" style="color:#0d6efd;font-weight:700;">0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="left-actions" style="display:flex;gap:8px;">
+          <button type="button" id="btnNuevoVenta" class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Nuevo</button>
+        </div>
+        <div class="right-actions" style="display:flex;gap:8px;">
+          <button type="button" id="btnDescargarPDFVenta" class="btn btn-outline">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        Descargar PDF
+    </button>
+          <button type="button" id="btnCargarPDFVenta" class="btn btn-gray"><i data-lucide="file-plus" class="w-4 h-4"></i>Cargar PDF</button>
+          <button type="button" id="btnEliminarPDFVenta" class="btn btn-danger"><i data-lucide="file-x" class="w-4 h-4"></i>Eliminar PDF</button>
+          <button type="button" id="btnGuardarVenta" class="btn btn-soft"><i data-lucide="save" class="w-4 h-4"></i>Guardar</button>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL FORM ===== -->
+  <div id="modalForm" class="modal-backdrop" aria-hidden="true">
+    <div class="glass modal-card" style="max-width:950px;width:95%;">
+      <div class="modal-header">
+        <h3 id="formTitle" style="margin:0;font-size:16px;">Nuevo registro</h3>
+        <button id="cerrarModalForm" class="icon-btn" title="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-grid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:center;">
+<!-- DESTINO (SOLO VENTA) -->
+<div id="bloqueVenta" class="col-span-12" style="display:none;">
+
+    <label class="col-span-2" style="font-size:13px;">Cliente:</label>
+
+    <div class="col-span-10">
+        <select id="f_cliente" class="ipt" style="width:100%;">
+            <option value="">Seleccione un cliente</option>
+        </select>
+    </div>
+
+    <label class="col-span-2" style="font-size:13px;">Sucursal:</label>
+
+    <div class="col-span-10">
+        <select id="f_sucursal" class="ipt" style="width:100%;" disabled>
+            <option value="">Seleccione una sucursal</option>
+        </select>
+    </div>
+
+    <div class="col-span-12">
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:8px 0;">
+    </div>
+
+</div>
+         <label class="col-span-2">Artículo:</label>
+
+<div class="col-span-4">
+    <div style="display:flex;gap:8px;align-items:center;">
+        <input
+            id="f_articulo"
+            class="ipt"
+            style="flex:1;"
+            placeholder="Artículo (seleccione con la carretilla)"
+            readonly>
+
+        <button
+            type="button"
+            id="btnPickProducto"
+            class="icon-btn"
+            title="Buscar producto">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+        </button>
+    </div>
+</div>
+
+<label class="col-span-1" style="font-size:13px;">
+    Precio:
+</label>
+
+<div class="col-span-4">
+    <input
+        id="f_precio"
+        class="ipt num"
+        type="number"
+        readonly
+        style="width:100%;">
+</div>
+
+          <label class="col-span-2" style="font-size:13px;">Orden compra:</label>
+          <div class="col-span-4"><input id="f_orden" class="ipt"></div>
+          <label class="col-span-2" style="font-size:13px;">No. ingreso:</label>
+          <div class="col-span-4"><input id="f_ingreso" class="ipt"></div>
+
+          <label class="col-span-2" style="font-size:13px;">Cantidad unidades:</label>
+          <div class="col-span-4"><input id="f_cantidad" class="ipt num" type="number" step="0.01" min="0"></div>
+          <label class="col-span-2" style="font-size:13px;">Pase salida:</label>
+          <div class="col-span-4"><input id="f_pase" class="ipt"></div>
+
+          <label class="col-span-2" style="font-size:13px;">No. Marchamo:</label>
+          <div class="col-span-4"><input id="f_marchamo" class="ipt"></div>
+          <label class="col-span-2" style="font-size:13px;">No. Báscula:</label>
+          <div class="col-span-4"><input id="f_bascula" class="ipt"></div>
+
+          <label class="col-span-2" style="font-size:13px;">Peso vacío:</label>
+          <div class="col-span-4"><input id="f_pesov" class="ipt num" type="number" step="0.01" min="0"></div>
+          <label class="col-span-2" style="font-size:13px;">Peso bruto:</label>
+          <div class="col-span-4"><input id="f_pesob" class="ipt num" type="number" step="0.01" min="0"></div>
+
+          <label class="col-span-2" style="font-size:13px;">Peso neto:</label>
+          <div class="col-span-4"><input id="f_peson" class="ipt num" type="number" step="0.01" min="0"></div>
+          <label class="col-span-2" style="font-size:13px;">Tipo cambio:</label>
+          <div class="col-span-4"><input id="f_tc" class="ipt num" type="number" step="0.0001" min="0"></div>
+
+          <label class="col-span-2" style="font-size:13px;">Motivo descuento:</label>
+          <div class="col-span-10"><input id="f_desc" class="ipt"></div>
+        </div>
+
+        <input type="hidden" id="f_producto_id">
+        <input type="hidden" id="f_unidad">
+
+      </div>
+
+      <div class="modal-footer" style="justify-content:flex-start;">
+        <button id="btnGuardarForm" class="btn btn-soft"><i data-lucide="save" class="w-4 h-4"></i>Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL PRODUCTOS ===== -->
+  <div id="modalProductos" class="modal-backdrop" aria-hidden="true">
+    <div class="glass modal-card">
+      <div class="modal-header">
+        <h3 id="prodTitle" style="margin:0;font-size:16px;">Productos del proveedor</h3>
+        <button id="cerrarModalProductos" class="icon-btn" title="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <input id="prodSearch" class="ipt" placeholder="Buscar por código, nombre/alias o precio" style="flex:1;">
+        </div>
+
+        <div class="table-wrapper">
+          <table class="min-w-full bg-white border border-slate-200" style="width:100%;border-radius:10px;overflow:hidden;">
+            <thead>
+              <tr>
+                <th class="head-cell">Código</th>
+                <th class="head-cell">Artículo</th>
+                <th class="head-cell">Unidad</th>
+                <th class="head-cell">Precio</th>
+                <th class="head-cell">Seleccionar</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyProductos"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:6px;color:#475569;font-size:12px;">
+          Doble clic en una fila o usa el botón Seleccionar.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL AUTORIZACIÓN ===== -->
+  <div id="modalAuth" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-title">
+          <strong id="authHeading">Autorización requerida</strong>
+          <span class="auth-sub">Ingresa credenciales o vista de solo lectura</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="authContextPill" class="ctx-pill">—</span>
+          <button id="authClose" class="auth-close" title="Cerrar" aria-label="Cerrar">
+            <i data-lucide="x" class="w-4 h-4" style="color:#fff;"></i>
+          </button>
+        </div>
+      </div>
+
+      <form id="authForm" aria-describedby="authHint">
+        <div class="auth-body">
+          <div id="authHint" class="hint">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            Si no tienes permisos, puedes usar <b>Ver</b> para abrir el detalle en modo lectura.
+          </div>
+
+          <div class="field">
+            <label class="label" for="authUser">Usuario</label>
+            <div class="input-wrap">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <input id="authUser" class="auth-input" placeholder="Ingrese usuario" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="authPass">Contraseña</label>
+            <div class="input-wrap">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <input id="authPass" class="auth-input" placeholder="Ingrese clave" type="password" autocomplete="current-password" />
+              <button type="button" id="pwToggle" class="pw-toggle" title="Mostrar/Ocultar">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="authError" class="auth-error" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div class="auth-footer">
+          <div class="auth-actions-left">
+            <button type="button" id="authView" class="auth-btn view">
+              <i data-lucide="search" class="w-4 h-4"></i> Ver
+            </button>
+          </div>
+          <div class="auth-actions-right">
+            <button type="button" id="authCancel" class="auth-btn cancel">Cancelar</button>
+            <button type="submit" id="authOk" class="auth-btn approve">
+              <i data-lucide="lock-keyhole" class="w-4 h-4"></i> Autorizar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL SUBIR PDF (compacto y reutilizable) ===== -->
+  <div id="modalUpload" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <div class="glass modal-card">
+      <div class="modal-header">
+        <strong id="upTitle">Cargar PDF compra</strong>
+        <button id="upClose" class="icon-btn" title="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="modal-body" style="display:grid;gap:10px;">
+        <div class="hint" style="font-size:12px;border:1px dashed #e2e8f0;padding:8px;border-radius:10px;">
+  <div><b>Plan:</b> <span id="upPlan">—</span></div>
+</div>
+
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="upChoose" class="btn btn-soft"><i data-lucide="plus" class="w-4 h-4"></i>Choose</button>
+          <button id="upUpload" class="btn btn-gray" disabled><i data-lucide="upload" class="w-4 h-4"></i>Upload</button>
+          <button id="upCancel" class="btn btn-outline">Cancel</button>
+        </div>
+
+        <div id="upFilename" style="font-size:12px;color:#475569;min-height:18px;">Ningún archivo seleccionado</div>
+      </div>
+    </div>
+
+    <!-- input file oculto del modal -->
+    <input type="file" id="upFile" accept="application/pdf" style="display:none;">
+  </div>
+
+  <!-- Notificación breve de éxito/error -->
+  <div id="toastNotificacion" class="toast-notificacion" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <i id="toastIcono" data-lucide="check-circle" class="toast-icono"></i>
+    <span id="toastMensaje"></span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/vanillajs-datepicker@1.2.0/dist/js/datepicker.min.js"></script>
+  <script>
+    lucide.createIcons();
+
+    // Mostrar una notificación pequeña que desaparece automáticamente.
+    let toastTimeout = null;
+    function mostrarNotificacion(mensaje, tipo = "exito") {
+      const toast = document.getElementById("toastNotificacion");
+      const texto = document.getElementById("toastMensaje");
+      const icono = document.getElementById("toastIcono");
+      if (!toast || !texto || !icono) return;
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      texto.textContent = mensaje;
+      toast.classList.toggle("error", tipo === "error");
+      icono.setAttribute("data-lucide", tipo === "error" ? "alert-circle" : "check-circle");
+      toast.hidden = false;
+      requestAnimationFrame(() => toast.classList.add("visible"));
+      if (window.lucide) lucide.createIcons();
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("visible");
+        setTimeout(() => { toast.hidden = true; }, 250);
+      }, 3000);
+    }
+
+
+    // === Configuración de endpoints PDF ===
+const URL_DOWNLOAD_COMPRA = "/Ecoplanet/ProgramacionCarga/DescargarPDFCompra";
+const URL_UPLOAD_COMPRA   = "/Ecoplanet/ProgramacionCarga/CargarPDFCompra";
+const URL_DOWNLOAD_VENTA  = "/Ecoplanet/ProgramacionCarga/DescargarPDFVenta";
+const URL_UPLOAD_VENTA    = "/Ecoplanet/ProgramacionCarga/CargarPDFVenta";
+
+const URL_DELETE_COMPRA   = "/Ecoplanet/ProgramacionCarga/EliminarPDFCompra";
+const URL_DELETE_VENTA    = "/Ecoplanet/ProgramacionCarga/EliminarPDFVenta";
+
+const MAX_FILE_BYTES = 20 * 1024 * 1024;  
+
+    // Datepickers + normaliza estados render inicial
+    document.addEventListener("DOMContentLoaded", () => {
+      const dpI = new Datepicker(document.getElementById("fechaInicio"), { format: "yyyy-mm-dd", autohide: true });
+      const dpF = new Datepicker(document.getElementById("fechaFin"),    { format: "yyyy-mm-dd", autohide: true });
+
+      const rows = document.querySelectorAll("#tablaCarga tbody tr");
+      rows.forEach(tr => {
+        const estadoCell = tr.querySelector("td:nth-child(10)");
+        if (!estadoCell) return;
+        tr.setAttribute("data-estado", normalizeEstado(estadoCell.textContent));
+      });
+    });
+
+    // Estado global
+    const ctx = { plan:null, placa:null, proveedor:null, modo:"compra", editId:null, sucursal:null, readOnly:false };
+
+    // Helpers modales
+    function abrir(id){ const m=document.getElementById(id); m.classList.add("flex"); m.setAttribute("aria-hidden","false"); }
+    function cerrar(id){ const m=document.getElementById(id); m.classList.remove("flex"); m.setAttribute("aria-hidden","true"); }
+
+    // Cierre modales
+    document.getElementById("cerrarModalCompra").onclick = ()=>cerrar("modalCompra");
+    document.getElementById("cerrarModalVenta").onclick  = ()=>cerrar("modalVenta");
+    document.getElementById("cerrarModalForm").onclick   = ()=>cerrar("modalForm");
+    document.getElementById("cerrarModalProductos").onclick = ()=>cerrar("modalProductos");
+
+    // ====== Autorización (modal) ======
+    let _authResolve = null;
+    let _authContext  = null;
+    let _lastAuthCredentials = null;
+
+    function pedirCredencialesModal(contexto){
+      _authContext = contexto || "";
+      document.getElementById("authUser").value = "";
+      document.getElementById("authPass").value = "";
+      document.getElementById("authError").textContent = "";
+      const pill = document.getElementById("authContextPill");
+      if (pill) pill.textContent = (contexto === "compra" ? "Compra" : contexto === "venta" ? "Venta" : contexto === "eliminar" ? "Eliminar documento PDF" : "—");
+      abrir("modalAuth");
+      document.getElementById("authUser").focus();
+      return new Promise(resolve=>{ _authResolve = resolve; });
+    }
+
+    async function verificarCredenciales(usuario, password){
+      const r = await fetch("/Ecoplanet/programacionCarga/Cambios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          usuario,
+          password,
+          path: window.location.pathname + "/cambios"
+        })
+      });
+      if (!r.ok) return false;
+      const j = await r.json().catch(()=> ({}));
+      return !!j.ok;
+    }
+
+    // Toggle mostrar/ocultar contraseña
+    (function(){
+      const btn = document.getElementById("pwToggle");
+      const pass = document.getElementById("authPass");
+      if(btn && pass){
+        btn.addEventListener("click", ()=>{
+          const isPwd = pass.type === "password";
+          pass.type = isPwd ? "text" : "password";
+          btn.innerHTML = isPwd
+            ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+            : '<i data-lucide="eye" class="w-4 h-4"></i>';
+          lucide.createIcons();
+          pass.focus();
+        });
+      }
+    })();
+
+    // Submit = autorizado (con feedback disabled)
+    document.getElementById("authForm").addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const u = document.getElementById("authUser").value.trim();
+      const p = document.getElementById("authPass").value;
+      const err = document.getElementById("authError");
+      const okBtn = document.getElementById("authOk");
+      err.textContent = "";
+      if(!u || !p){ err.textContent = "Ingrese usuario y clave."; return; }
+
+      okBtn.setAttribute("disabled","true");
+      const spinner = document.createElement("span");
+      spinner.className = "spinner";
+      spinner.style.cssText = "display:inline-block;width:14px;height:14px;border-radius:999px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;margin-right:6px;animation:spin .8s linear infinite;";
+      okBtn.insertBefore(spinner, okBtn.firstChild);
+
+      try{
+        const ok = await verificarCredenciales(u,p);
+        if(ok){
+          _lastAuthCredentials = { usuario: u, password: p };
+          cerrar("modalAuth");
+          if(_authResolve) _authResolve("authorized");
+        }else{
+          err.textContent = "Credenciales inválidas.";
+        }
+      }catch(ex){
+        console.error(ex);
+        err.textContent = "Error al validar credenciales.";
+      }finally{
+        okBtn.removeAttribute("disabled");
+        if (okBtn.firstChild && okBtn.firstChild.classList && okBtn.firstChild.classList.contains("spinner")) {
+          okBtn.removeChild(okBtn.firstChild);
+        }
+      }
+    });
+
+    // Cancelar / Cerrar = cancelar
+    document.getElementById("authCancel").addEventListener("click", ()=>{
+      cerrar("modalAuth");
+      _lastAuthCredentials = null;
+      if(_authResolve) _authResolve("cancel");
+    });
+    document.getElementById("authClose").addEventListener("click", ()=>{
+      cerrar("modalAuth");
+      _lastAuthCredentials = null;
+      if(_authResolve) _authResolve("cancel");
+    });
+
+    // Lupa = solo lectura
+    document.getElementById("authView").addEventListener("click", ()=>{
+      cerrar("modalAuth");
+      if(_authResolve) _authResolve("readonly");
+    });
+
+    // Abrir Compra/Venta (auth condicional)
+    document.addEventListener("click", async (e)=>{
+      const compraBtn = e.target.closest(".open-compra-modal");
+      const ventaBtn  = e.target.closest(".open-venta-modal");
+
+      if(compraBtn){
+        ctx.plan=compraBtn.dataset.plan; ctx.placa=compraBtn.dataset.placa; ctx.proveedor=compraBtn.dataset.proveedor; ctx.modo="compra";
+        ctx.sucursal = compraBtn.dataset.sucursal || null;
+
+        const requiereAuth = compraBtn.dataset.auth === "1";
+        if(requiereAuth){
+          const result = await pedirCredencialesModal("compra");
+          if(result !== "authorized" && result !== "readonly") return;
+          ctx.readOnly = (result === "readonly");
+        }else{
+          ctx.readOnly = false;
+        }
+        abrirLista("modalCompra","ctxCompra","tbodyModalCompra","totalPagarCompra");
+      }
+
+      if(ventaBtn){
+        ctx.plan=ventaBtn.dataset.plan; ctx.placa=ventaBtn.dataset.placa; ctx.proveedor=ventaBtn.dataset.proveedor; ctx.modo="venta";
+        ctx.sucursal = ventaBtn.dataset.sucursal || null;
+
+        const requiereAuth = ventaBtn.dataset.auth === "1";
+        if(requiereAuth){
+          const result = await pedirCredencialesModal("venta");
+          if(result !== "authorized" && result !== "readonly") return;
+          ctx.readOnly = (result === "readonly");
+        }else{
+          ctx.readOnly = false;
+        }
+        abrirLista("modalVenta","ctxVenta","tbodyModalVenta","totalPagarVenta");
+      }
+    });
+
+    function setReadOnlyUI(modalId, readOnly){
+      const modal = document.getElementById(modalId);
+      if(!modal) return;
+      const left = modal.querySelector(".left-actions");
+      const right = modal.querySelector(".right-actions");
+      if(left)  left.style.display  = readOnly ? "none" : "flex";
+      if(right) right.style.display = readOnly ? "none" : "flex";
+      // .always-actions permanece visible
+    }
+
+    function abrirLista(modalId, ctxLabelId, tbodyId, totalId){
+      const pill = document.getElementById(ctxLabelId);
+      pill.innerHTML = `<i data-lucide="truck" class="w-4 h-4"></i> 
+                        <strong>Ruta:</strong> ${ctx.plan} &nbsp;·&nbsp; 
+                        <strong>Placa:</strong> ${ctx.placa} &nbsp;·&nbsp; 
+                        <strong>Proveedor:</strong> ${ctx.proveedor}`;
+      setReadOnlyUI(modalId, ctx.readOnly);
+      cargarDetalle(tbodyId, totalId);
+      abrir(modalId);
+      lucide.createIcons();
+    }
+
+    async function cargarDetalle(tbodyId, totalId){
+      const tbody = document.getElementById(tbodyId);
+      const esVenta = ctx.modo === "venta";
+      const columnas = esVenta ? 11 : 9;
+      tbody.innerHTML = skeletonRows(columnas, 4);
+
+      try {
+        const url = esVenta
+          ? `/Ecoplanet/ventaDetalle?plan=${encodeURIComponent(ctx.plan)}`
+          : `/Ecoplanet/ProgramacionCarga/CompraDetalle?plan=${encodeURIComponent(ctx.plan)}`;
+
+        const resp = await fetch(url, { credentials: "include" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        const data = await resp.json();
+        const rows = data.items || [];
+        tbody.innerHTML = "";
+        let suma = 0;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td class="cell" colspan="${columnas}" style="text-align:center;color:#64748b;padding:18px;">Sin registros</td></tr>`;
+        } else {
+          rows.forEach(it => {
+            suma += Number(it.total) || 0;
+
+            const acciones = ctx.readOnly ? "" : `
+              <div class="flex gap-2" data-id="${it.id}">
+                <button type="button" class="icon-btn btn-edit" title="Modificar">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" class="icon-btn btn-del" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-4 h-4" style="color:#dc2626;"></i>
+                </button>
+              </div>`;
+
+            const tr = document.createElement("tr");
+            if (esVenta) {
+              tr.innerHTML = `
+                <td class="cell">${acciones}</td>
+                <td class="cell">${escapeHtml(it.articulo ?? "")}</td>
+                <td class="cell">${escapeHtml(it.cliente ?? "")}</td>
+                <td class="cell">${escapeHtml(it.sucursal ?? "")}</td>
+                <td class="cell">${escapeHtml(it.orden ?? "")}</td>
+                <td class="cell">${escapeHtml(it.pase ?? "")}</td>
+                <td class="cell">${escapeHtml(it.marchamo ?? "")}</td>
+                <td class="cell">${escapeHtml(it.bascula ?? "")}</td>
+                <td class="cell num">${fmt(it.cantidad)}</td>
+                <td class="cell num">${fmt(it.precio)}</td>
+                <td class="cell num">${fmt(it.total)}</td>`;
+            } else {
+              tr.innerHTML = `
+                <td class="cell">${acciones}</td>
+                <td class="cell">${escapeHtml(it.articulo ?? "")}</td>
+                <td class="cell">${escapeHtml(it.orden ?? "")}</td>
+                <td class="cell">${escapeHtml(it.pase ?? "")}</td>
+                <td class="cell">${escapeHtml(it.marchamo ?? "")}</td>
+                <td class="cell">${escapeHtml(it.bascula ?? "")}</td>
+                <td class="cell num">${fmt(it.cantidad)}</td>
+                <td class="cell num">${fmt(it.precio)}</td>
+                <td class="cell num">${fmt(it.total)}</td>`;
+            }
+            tbody.appendChild(tr);
+          });
+        }
+
+        const total = document.getElementById(totalId);
+        if (total) total.textContent = fmt(suma);
+        lucide.createIcons();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td class="cell" colspan="${columnas}" style="text-align:center;color:#dc2626;">Error cargando datos</td></tr>`;
+        console.error("Error cargando detalle:", err);
+      }
+    }
+
+    function skeletonRows(cols, rows){
+      let out = "";
+      for(let r=0;r<rows;r++){
+        out += "<tr>";
+        for(let c=0;c<cols;c++){
+          out += `<td class="cell"><div class="skel" style="width:${40+Math.random()*40}%;"></div></td>`;
+        }
+        out += "</tr>";
+      }
+      return out;
+    }
+
+    function fmt(n){ const v=Number(n)||0; return v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+    // Nuevo registro
+    document.getElementById("btnNuevoCompra").onclick = ()=> abrirForm("compra", null);
+    document.getElementById("btnNuevoVenta").onclick  = ()=> abrirForm("venta", null);
+
+    // Delegación acciones por fila
+    document.getElementById("tbodyModalCompra").addEventListener("click",(e)=>{
+      const wrap = e.target.closest("[data-id]"); const id = wrap?.dataset.id;
+      if(e.target.closest(".btn-edit")) abrirForm("compra", id);
+      if(e.target.closest(".btn-del"))  eliminar("compra", id);
+    });
+    document.getElementById("tbodyModalVenta").addEventListener("click",(e)=>{
+      const wrap = e.target.closest("[data-id]"); const id = wrap?.dataset.id;
+      if(e.target.closest(".btn-edit")) abrirForm("venta", id);
+      if(e.target.closest(".btn-del"))  eliminar("venta", id);
+    });
+
+  async function abrirForm(modo, id){
+    ctx.modo = modo;
+    ctx.editId = id || null;
+
+    document.getElementById("formTitle").textContent =
+      (id ? "Modificar" : "Nuevo") + ` registro (Plan ${ctx.plan} · ${modo})`;
+
+    document.getElementById("bloqueVenta").style.display = modo === "venta" ? "" : "none";
+
+    [
+      "f_articulo","f_precio","f_orden","f_ingreso","f_cantidad","f_pase",
+      "f_marchamo","f_bascula","f_pesov","f_pesob","f_peson","f_tc","f_desc",
+      "f_producto_id","f_unidad"
+    ].forEach(i => setVal(i, ""));
+
+    setVal("f_cliente", "");
+    const selSucursal = document.getElementById("f_sucursal");
+    selSucursal.innerHTML = '<option value="">Seleccione una sucursal</option>';
+    selSucursal.disabled = true;
+
+    let detalle = null;
+
+    if (id) {
+      try {
+        const url = modo === "compra"
+          ? `/Ecoplanet/compraDetalleById?id=${encodeURIComponent(id)}`
+          : `/Ecoplanet/ventaDetalleById?id=${encodeURIComponent(id)}`;
+
+        const r = await fetch(url, { credentials: "include" });
+        if (!r.ok) throw new Error(`No se pudo cargar el registro (HTTP ${r.status})`);
+        detalle = await r.json();
+
+        setVal("f_articulo", detalle.articulo);
+        setVal("f_precio", detalle.precio);
+        setVal("f_orden", detalle.orden);
+        setVal("f_ingreso", detalle.ingreso);
+        setVal("f_cantidad", detalle.cantidad);
+        setVal("f_pase", detalle.pase);
+        setVal("f_marchamo", detalle.marchamo);
+        setVal("f_bascula", detalle.bascula);
+        setVal("f_pesov", detalle.peso_vacio);
+        setVal("f_pesob", detalle.peso_bruto);
+        setVal("f_peson", detalle.peso_neto);
+        setVal("f_tc", detalle.tipo_cambio);
+        setVal("f_desc", detalle.motivo_descuento);
+        setVal("f_producto_id", detalle.producto_id ?? detalle.idproducto_cliente ?? "");
+        setVal("f_unidad", detalle.unidad);
+      } catch (e) {
+        console.error("Error cargando registro para editar:", e);
+        mostrarNotificacion(e.message || "No se pudo cargar el registro", "error");
+        return;
+      }
+    }
+
+    if (modo === "venta") {
+      await cargarClientes();
+
+      if (detalle) {
+        const idCliente = detalle.idCliente ?? detalle.id_cliente ?? detalle.cliente_id ?? "";
+        const idSucursal = detalle.idSucursal ?? detalle.id_sucursal ?? detalle.sucursal_id ?? "";
+        if (idCliente) {
+          setVal("f_cliente", idCliente);
+          await cargarSucursalesCliente(idCliente);
+          if (idSucursal) setVal("f_sucursal", idSucursal);
+        }
+      }
+    }
+
+    abrir("modalForm");
+    if (window.lucide) lucide.createIcons();
+}
+
+
+
+    function setVal(id,v){ const el=document.getElementById(id); if(el) el.value = v ?? ""; }
+
+   
+document.getElementById("btnGuardarForm").onclick = async () => {
+  const params = new URLSearchParams();
+
+  params.append("idruta", ctx.plan ?? "");
+
+  if (ctx.sucursal) {
+    params.append("sucursal", ctx.sucursal);
+  }
+
+  params.append(
+    "precio",
+    String(parseFloat(document.getElementById("f_precio").value) || 0)
+  );
+  params.append("OrdenCompra", document.getElementById("f_orden").value || "");
+  params.append("NoIngreso", document.getElementById("f_ingreso").value || "");
+  params.append(
+    "CantidadUnidades",
+    String(parseFloat(document.getElementById("f_cantidad").value) || 0)
+  );
+  params.append("paseSalida", document.getElementById("f_pase").value || "");
+  params.append("NoMarchamo", document.getElementById("f_marchamo").value || "");
+  params.append("NoBascula", document.getElementById("f_bascula").value || "");
+  params.append(
+    "PesoVacio",
+    String(parseFloat(document.getElementById("f_pesov").value) || 0)
+  );
+  params.append(
+    "PesoBruto",
+    String(parseFloat(document.getElementById("f_pesob").value) || 0)
+  );
+  params.append(
+    "pesoNeto",
+    String(parseFloat(document.getElementById("f_peson").value) || 0)
+  );
+  params.append(
+    "TipoCambio",
+    String(parseFloat(document.getElementById("f_tc").value) || 1)
+  );
+  params.append("motivoDescuento", document.getElementById("f_desc").value || "");
+
+  let url;
+
+  if (ctx.modo === "venta") {
+    // Datos necesarios para registrar la venta
+    params.append("idCliente", document.getElementById("f_cliente").value || "");
+    params.append("idSucursal", document.getElementById("f_sucursal").value || "");
+    params.append(
+      "idproducto_cliente",
+      document.getElementById("f_producto_id").value || ""
+    );
+
+    url = ctx.editId
+      ? "/Ecoplanet/ActualizarVentaDetalle"
+      : "/Ecoplanet/ProgramacionCarga/NuevaVenta";
+
+    if (ctx.editId) {
+      params.append("id", ctx.editId);
+    }
+  } else {
+    // Mantener el registro actual de compras
+    params.append(
+      "idproducto",
+      document.getElementById("f_producto_id").value || ""
+    );
+
+    url = ctx.editId
+      ? "/Ecoplanet/ActualizarCompraDetalle"
+      : "/Ecoplanet/ProgramacionCarga/NuevaCompra";
+
+    if (ctx.editId) {
+      params.append("id", ctx.editId);
+    }
+  }
+
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+      },
+      body: params.toString()
+    });
+
+    const resultado = await r.json();
+
+    if (!r.ok || resultado.success === false) {
+      throw new Error(resultado.message || "Error guardando");
+    }
+
+    mostrarNotificacion(resultado.message || (ctx.editId ? "Artículo actualizado con éxito" : "Artículo registrado con éxito"));
+
+    cerrar("modalForm");
+
+    if (ctx.modo === "compra") {
+      await cargarDetalle("tbodyModalCompra", "totalPagarCompra");
+    } else {
+      await cargarDetalle("tbodyModalVenta", "totalPagarVenta");
+    }
+  } catch (e) {
+    mostrarNotificacion(e.message || "No se pudo guardar el artículo", "error");
+    console.error("Error guardando registro:", e);
+  }
+};
+
+async function eliminar(modo, id){
+    if (!id || !Number.isFinite(Number(id))) {
+        mostrarNotificacion("No se encontró el ID del registro que deseas eliminar", "error");
+        return;
+    }
+
+    const tipo = modo === "compra" ? "compra" : "venta";
+    
+
+    // Solicitar usuario y contraseña antes de ejecutar la eliminación.
+    _lastAuthCredentials = null;
+    const autorizacion = await pedirCredencialesModal("eliminar");
+    if (autorizacion !== "authorized" || !_lastAuthCredentials) return;
+    const credenciales = { ..._lastAuthCredentials };
+    _lastAuthCredentials = null;
+
+    const botones = document.querySelectorAll(`[data-id="${CSS.escape(String(id))}"] .btn-del`);
+    botones.forEach(btn => { btn.disabled = true; btn.style.opacity = "0.5"; });
+
+    try {
+        const url = modo === "compra"
+            ? "/Ecoplanet/ProgramacionCarga/EliminarCompra"
+            : "/Ecoplanet/ventaEliminar";
+
+        const respuesta = await fetch(url, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: Number(id), usuario: credenciales.usuario, password: credenciales.password })
+        });
+
+        const texto = await respuesta.text();
+        let data;
+        try {
+            data = texto ? JSON.parse(texto) : {};
+        } catch {
+            throw new Error(texto || "El servidor devolvió una respuesta no válida.");
+        }
+
+        if (!respuesta.ok || data.success !== true) {
+            throw new Error(data.message || "No se pudo eliminar el registro.");
+        }
+
+        if (modo === "compra") {
+            ctx.modo = "compra";
+            await cargarDetalle("tbodyModalCompra", "totalPagarCompra");
+        } else {
+            ctx.modo = "venta";
+            await cargarDetalle("tbodyModalVenta", "totalPagarVenta");
+        }
+
+        mostrarNotificacion(data.message || "Registro eliminado correctamente.");
+    } catch (e) {
+        console.error("Error eliminando registro:", e);
+        mostrarNotificacion(e.message || "No se pudo eliminar el registro.", "error");
+    } finally {
+        botones.forEach(btn => { btn.disabled = false; btn.style.opacity = ""; });
+    }
+}
+
+    function g(id){ return document.getElementById(id); }
+
+    // =========================
+//   Productos por Sucursal
+// =========================
+
+let PRODUCTS_CACHE = [];
+let prodQuery = "";
+
+document.getElementById("btnPickProducto").addEventListener("click", async () => {
+
+    try {
+
+        let url = "";
+        let titulo = "";
+
+        if (ctx.modo === "compra") {
+
+            const sucId = await ensureSucursalId();
+
+            if (!sucId) {
+                mostrarNotificacion("No se pudo obtener la sucursal del plan.", "error");
+                return;
+            }
+
+            titulo = `Productos de la sucursal #${sucId}`;
+            url = `/Ecoplanet/ProductosAsignadosSucursal?idSucursal=${encodeURIComponent(sucId)}`;
+
+        } else {
+
+            const sucId = document.getElementById("f_sucursal").value;
+
+            if (!sucId) {
+                mostrarNotificacion("Seleccione una sucursal.", "error");
+                return;
+            }
+
+            titulo = "Productos del cliente";
+            url = `/Ecoplanet/ObtenerProductosSucursalClientes?idSucursal=${encodeURIComponent(sucId)}`;
+
+        }
+
+        g("prodTitle").textContent = titulo;
+
+        const resp = await fetch(url);
+
+        if (!resp.ok) throw new Error("Respuesta no OK");
+
+        const data = await resp.json();
+
+        PRODUCTS_CACHE = normalizeProducts(
+            Array.isArray(data) ? data : (data.items || [])
+        );
+
+        prodQuery = "";
+        g("prodSearch").value = "";
+
+        renderProductos(filteredProducts());
+
+        abrir("modalProductos");
+
+    } catch (err) {
+
+        console.error(err);
+
+        g("tbodyProductos").innerHTML = `
+            <tr>
+                <td class="cell" colspan="5" style="text-align:center;color:#dc2626;">
+                    No fue posible cargar los productos
+                </td>
+            </tr>
+        `;
+
+        abrir("modalProductos");
+        mostrarNotificacion("No fue posible cargar los productos. Intenta nuevamente.", "error");
+
+    }
+
+});
+
+    async function ensureSucursalId(){
+      if(ctx.sucursal) return ctx.sucursal;
+      if(!ctx.plan) return null;
+      try{
+        const r = await fetch(`/Ecoplanet/planSucursal?plan=${encodeURIComponent(ctx.plan)}`);
+        if(!r.ok) throw new Error("Respuesta no OK");
+        const j = await r.json();
+        ctx.sucursal = j.sucursal_id ?? j.sucursal ?? j.id ?? null;
+      }catch(e){
+        console.error("Error obteniendo sucursal por plan:", e);
+        ctx.sucursal = null;
+      }
+      return ctx.sucursal;
+    }
+
+    function normalizeProducts(arr){
+      return arr.map(p => ({
+        id: p.id ?? p.Id ?? p.ID,
+        codigo: p.codigo ?? p.codigoProductoSucursal ?? "",
+        articulo: p.alias ?? p.aliasProducto ?? p.nombre ?? p.nombreArticulo ?? "",
+        unidad: p.unidad ?? p.unidaddeMedida ?? "",
+        precio: Number(p.precio ?? 0)
+      }));
+    }
+
+    g("prodSearch").addEventListener("input", (e)=>{
+      prodQuery = (e.target.value || "").trim();
+      renderProductos(filteredProducts());
+    });
+
+    function filteredProducts(){
+      if(!prodQuery) return PRODUCTS_CACHE;
+      const q = prodQuery.toLowerCase();
+      const qNum = Number(q.replace(",",".")); const isNum = !isNaN(qNum);
+      return PRODUCTS_CACHE.filter(p=>{
+        const byCode = (p.codigo||"").toLowerCase().includes(q);
+        const byName = (p.articulo||"").toLowerCase().includes(q);
+        const priceStr = String(p.precio);
+        const byPriceStr = priceStr.includes(q);
+        const byPriceNum = isNum && Math.abs(p.precio - qNum) < 1e-9;
+        return byCode || byName || byPriceStr || byPriceNum;
+      });
+    }
+
+    function renderProductos(list){
+      const tbody = g("tbodyProductos");
+      tbody.innerHTML = "";
+      if(!list.length){
+        tbody.innerHTML = `<tr><td class="cell" colspan="5" style="text-align:center;">Sin resultados</td></tr>`;
+        return;
+      }
+      list.forEach(p=>{
+        const tr = document.createElement("tr");
+        tr.className = "row-hover";
+        tr.innerHTML = `
+          <td class="cell">${escapeHtml(p.codigo||"")}</td>
+          <td class="cell">${escapeHtml(p.articulo||"")}</td>
+          <td class="cell">${escapeHtml(p.unidad||"")}</td>
+          <td class="cell num">${fmt(p.precio)}</td>
+          <td class="cell">
+            <button class="icon-btn btn-sel" title="Seleccionar"
+                    data-id="${p.id}" data-art="${escapeHtml(p.articulo||"")}"
+                    data-unidad="${escapeHtml(p.unidad||"")}" data-precio="${p.precio}">
+              <i data-lucide="check" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tr.ondblclick = ()=> aplicarProducto(p);
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    g("tbodyProductos").addEventListener("click",(e)=>{
+      const btn = e.target.closest(".btn-sel"); if(!btn) return;
+      aplicarProducto({
+        id: btn.dataset.id,
+        articulo: unescapeHtml(btn.dataset.art),
+        unidad: unescapeHtml(btn.dataset.unidad),
+        precio: Number(btn.dataset.precio||0)
+      });
+    });
+
+    function aplicarProducto(p){
+      setVal("f_producto_id", p.id);
+      setVal("f_articulo", p.articulo||"");
+      setVal("f_unidad", p.unidad || "");
+      setVal("f_precio", p.precio || 0);
+      cerrar("modalProductos");
+    }
+
+    function escapeHtml(s){ return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+    function unescapeHtml(s){ return String(s).replaceAll("&lt;","<").replaceAll("&gt;",">").replaceAll("&quot;",'"').replaceAll("&#039;","'").replaceAll("&amp;","&"); }
+
+    // Filtro por fechas (AJAX)
+    document.querySelector(".filters").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await refreshTablaFromFilters();
+    });
+
+    async function refreshTablaFromFilters(){
+      const form = document.querySelector(".filters");
+      const fechaInicio = form.fechaInicio.value;
+      const fechaFin = form.fechaFin.value;
+
+      const response = await fetch(`/Ecoplanet/programacionCargaTabla?fechaInicio=${encodeURIComponent(fechaInicio)}&fechaFin=${encodeURIComponent(fechaFin)}`, { credentials: "include" });
+      if (!response.ok) throw new Error(`Error actualizando tabla (HTTP ${response.status})`);
+      const data = await response.json();
+
+      const tbody = document.querySelector("#tablaCarga tbody");
+      tbody.innerHTML = "";
+
+      if (!data.rutas || data.rutas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="cell" style="text-align:center;">No hay rutas disponibles</td></tr>`;
+        return;
+      }
+
+      data.rutas.forEach((ruta) => {
+        const sucursal  = ruta.IdProveedorSucursal ?? ruta.SucursalId ?? ruta.sucursal_id ?? "";
+        const estadoNorm = normalizeEstado(ruta.Estado || "");
+        const compraAuth = (ruta.EstadoCompra === 'HABILITADO') ? "0" : "1";
+        const ventaAuth  = (ruta.EstadoVenta  === 'HABILITADO') ? "0" : "1";
+        const compraClass = compraAuth === "1" ? "needs-auth" : "";
+        const ventaClass  = ventaAuth === "1"  ? "needs-auth"  : "";
+
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-estado", estadoNorm);
+
+        tr.innerHTML = `
+          <td class="cell">${ruta.PlanNumero||""}</td>
+          <td class="cell">${ruta.ProveedorMaterial||""}</td>
+          <td class="cell">${ruta.SucursalMaterial||""}</td>
+          <td class="cell">${ruta.DireccionDescarga||""}</td>
+          <td class="cell">${ruta.Observaciones||""}</td>
+          <td class="cell">${ruta.Fecha||""}</td>
+          <td class="cell">${ruta.PilotoDPI||""}</td>
+          <td class="cell">${ruta.Placa||""}</td>
+          <td class="cell">${ruta.ProveedorServicio||""}</td>
+          <td class="cell">${ruta.Estado||""}</td>
+          <td class="cell">
+            <button type="button" class="open-compra-modal icon-btn ${compraClass}"
+                    data-plan="${ruta.PlanNumero||""}"
+                    data-placa="${ruta.Placa||""}"
+                    data-proveedor="${ruta.ProveedorMaterial||""}"
+                    data-sucursal="${sucursal}"
+                    data-auth="${compraAuth}"
+                    title="${compraAuth==="0" ? "Abrir Compra" : "Compra restringida (requiere credenciales)"}">
+              <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+            </button>
+          </td>
+          <td class="cell">
+            <button type="button" class="open-venta-modal icon-btn ${ventaClass}"
+                    data-plan="${ruta.PlanNumero||""}"
+                    data-placa="${ruta.Placa||""}"
+                    data-proveedor="${ruta.ProveedorServicio||""}"
+                    data-sucursal="${sucursal}"
+                    data-auth="${ventaAuth}"
+                    title="${ventaAuth==="0" ? "Abrir Venta" : "Venta restringida (requiere credenciales)"}">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    function normalizeEstado(s){
+      const t = String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
+      if (t.includes("PENDIENTE") && t.includes("LIQUIDAR")) return "PENDIENTE LIQUIDAR";
+      if (t.includes("TRANSITO")) return "TRANSITO";
+      if (t.includes("LIQUIDADO")) return "LIQUIDADO";
+      return t;
+    }
+
+    /* ===== Guardar Estado ===== */
+    async function actualizarEstado(tipo){
+      if(!ctx.plan){ mostrarNotificacion("No hay plan seleccionado.", "error"); return; }
+      try{
+        const resp = await fetch("/Ecoplanet/ProgramacionCarga/actualizarEstadoPlan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plan: ctx.plan,
+            tipo: tipo,
+            sucursal: ctx.sucursal || ""
+          })
+        });
+        if(!resp.ok){
+          const tx = await resp.text().catch(()=> ""); 
+          throw new Error(tx || "Error HTTP");
+        }
+        if(tipo === "compra") cerrar("modalCompra"); else cerrar("modalVenta");
+        await refreshTablaFromFilters();
+        mostrarNotificacion(tipo === "compra" ? "Estado de compra actualizado correctamente." : "Estado de venta actualizado correctamente.");
+      }catch(e){
+        console.error(e);
+        mostrarNotificacion("No se pudo actualizar el estado", "error");
+      }
+    }
+
+    document.getElementById("btnGuardarCompra")
+  .addEventListener("click", guardarCompraFinal);
+    document.getElementById("btnGuardarVenta")
+  .addEventListener("click", cerrarVenta);
+
+    /* ===== Descargar PDF (Compra) ===== */
+
+document.getElementById("btnDescargarPDFCompra").addEventListener("click", async () => {
+  if (!ctx.plan) { mostrarNotificacion("Seleccione una ruta/plan primero.", "error"); return; }
+
+  const url = `${URL_DOWNLOAD_COMPRA}?idruta=${encodeURIComponent(ctx.plan)}`;
+
+  try {
+    const resp = await fetch(url, { credentials: "include" });
+
+    if (resp.status === 404) {
+      let msg = "No hay archivo cargado.";
+      try { const j = await resp.json(); if (j?.message) msg = j.message; } catch {}
+      mostrarNotificacion(msg, "error");
+      return;
+    }
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    const blob = await resp.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `compra_${ctx.plan}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+    mostrarNotificacion("PDF de compra descargado correctamente.");
+  } catch (e) {
+    console.error(e);
+    mostrarNotificacion("Error al descargar el PDF.", "error");
+  }
+});
+
+
+
+    async function descargarArchivo(url, filename){
+      const resp = await fetch(url, { credentials: "include" });
+      if(!resp.ok) throw new Error("HTTP " + resp.status);
+      const blob = await resp.blob();
+      const a = document.createElement("a");
+      const objectUrl = URL.createObjectURL(blob);
+      a.href = objectUrl;
+      a.download = filename || "archivo.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+    }
+
+// =====================================
+// ELIMINAR PDF DE COMPRA Y VENTA
+// =====================================
+
+async function eliminarPDF(url, idRuta, tipo, boton) {
+
+    if (!idRuta) {
+        mostrarNotificacion("No hay una ruta seleccionada.", "error");
+        return;
+    }
+
+    // Reutilizar el modal de autorización que ya utiliza el sistema.
+    _lastAuthCredentials = null;
+
+    const autorizacion = await pedirCredencialesModal("eliminar");
+
+    if (autorizacion !== "authorized" || !_lastAuthCredentials) {
+        return;
+    }
+
+    const credenciales = { ..._lastAuthCredentials };
+    _lastAuthCredentials = null;
+
+    const botonTexto = boton.innerHTML;
+    boton.disabled = true;
+    boton.innerHTML = "Eliminando...";
+
+    try {
+
+        // El backend debe volver a validar las credenciales antes de eliminar.
+        const respuesta = await fetch(url, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+            },
+            body: new URLSearchParams({
+                idruta: String(idRuta),
+                usuario: credenciales.usuario,
+                password: credenciales.password
+            })
+        });
+
+        const texto = await respuesta.text();
+        let resultado = {};
+
+        try {
+            resultado = texto ? JSON.parse(texto) : {};
+        } catch {
+            throw new Error(
+                texto || "El servidor devolvió una respuesta no válida."
+            );
+        }
+
+        if (!respuesta.ok || resultado.success !== true) {
+            throw new Error(
+                resultado.message ||
+                resultado.mensaje ||
+                "No se pudo eliminar el PDF."
+            );
+        }
+
+        mostrarNotificacion(
+            resultado.message ||
+            resultado.mensaje ||
+            `PDF de ${tipo} eliminado correctamente.`
+        );
+
+    } catch (error) {
+
+        console.error(`Error eliminando PDF de ${tipo}:`, error);
+
+        mostrarNotificacion(
+            error.message || `No se pudo eliminar el PDF de ${tipo}.`,
+            "error"
+        );
+
+    } finally {
+
+        boton.disabled = false;
+        boton.innerHTML = botonTexto;
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+}
+
+
+// =====================================
+// BOTÓN ELIMINAR PDF DE COMPRA
+// =====================================
+
+document.getElementById("btnEliminarPDFCompra")
+.addEventListener("click", async function () {
+
+    await eliminarPDF(
+        URL_DELETE_COMPRA,
+        ctx.plan,
+        "compra",
+        this
+    );
+
+});
+
+
+// =====================================
+// BOTÓN ELIMINAR PDF DE VENTA
+// =====================================
+
+document.getElementById("btnEliminarPDFVenta")
+.addEventListener("click", async function () {
+
+    await eliminarPDF(
+        URL_DELETE_VENTA,
+        ctx.plan,
+        "venta",
+        this
+    );
+
+});
+// =====================================
+// DESCARGAR PDF DE VENTA
+// =====================================
+
+document.getElementById("btnDescargarPDFVenta")
+.addEventListener("click", async () => {
+
+    if (!ctx.plan) {
+        mostrarNotificacion("No hay una ruta seleccionada", "error");
+        return;
+    }
+
+    try {
+
+        const url = `${URL_DOWNLOAD_VENTA}?idruta=${encodeURIComponent(ctx.plan)}`;
+
+        await descargarArchivo(
+            url,
+            `venta_${ctx.plan}.pdf`
+        );
+
+        mostrarNotificacion("PDF de venta descargado correctamente");
+
+    } catch (error) {
+
+        console.error("Error descargando PDF de venta:", error);
+
+        mostrarNotificacion(
+            "No se pudo descargar el PDF de venta. Verifica que exista un documento cargado.",
+            "error"
+        );
+
+    }
+
+});
+    /* ===== Modal Upload PDF (Compra/Venta) ===== */
+    let _upFile = null;
+
+    function abrirUploadModal(tipo){
+  const m = document.getElementById("modalUpload");
+  document.getElementById("upTitle").textContent = `Cargar PDF ${tipo}`;
+  document.getElementById("upPlan").textContent = ctx.plan || "—";
+  document.getElementById("upFilename").textContent = "Ningún archivo seleccionado";
+  document.getElementById("upUpload").disabled = true;
+  _upFile = null;
+  m.classList.add("flex"); m.setAttribute("aria-hidden","false");
+  lucide.createIcons();
+}
+
+    function cerrarUploadModal(){
+      const m = document.getElementById("modalUpload");
+      m.classList.remove("flex"); m.setAttribute("aria-hidden","true");
+      _upFile = null; document.getElementById("upFile").value = "";
+    }
+
+    document.getElementById("upChoose").addEventListener("click", ()=>{
+      if(!ctx.plan){ mostrarNotificacion("Seleccione una ruta/plan primero.", "error"); return; }
+      document.getElementById("upFile").click();
+    });
+    document.getElementById("upCancel").addEventListener("click", cerrarUploadModal);
+    document.getElementById("upClose").addEventListener("click", cerrarUploadModal);
+
+    document.getElementById("upFile").addEventListener("change", (e)=>{
+      const f = e.target.files?.[0];
+      _upFile = f || null;
+      document.getElementById("upFilename").textContent = f ? f.name : "Ningún archivo seleccionado";
+      document.getElementById("upUpload").disabled = !f;
+    });
+
+    document.getElementById("upUpload").addEventListener("click", async ()=>{
+      if(!_upFile){ return; }
+      if(_upFile.type !== "application/pdf" && !_upFile.name.toLowerCase().endsWith(".pdf")){
+        mostrarNotificacion("El archivo debe ser un PDF.", "error"); return;
+      }
+      if(_upFile.size > MAX_FILE_BYTES){
+        mostrarNotificacion("El archivo supera el tamaño máximo permitido (20 MB).", "error"); return;
+      }
+      if(!ctx.plan){ mostrarNotificacion("No hay plan seleccionado.", "error"); return; }
+
+      const btn = document.getElementById("upUpload");
+      const prev = btn.innerHTML;
+      btn.setAttribute("disabled","true");
+      btn.innerHTML = '<span class="spinner" style="display:inline-block;width:14px;height:14px;border-radius:999px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;margin-right:6px;animation:spin .8s linear infinite;"></span>Subiendo...';
+
+      try{
+        const fd = new FormData();
+        fd.append("file", _upFile);
+        fd.append("plan", ctx.plan);
+        if(ctx.sucursal) fd.append("sucursal", ctx.sucursal);
+
+        const url = (ctx.modo === "venta") ? URL_UPLOAD_VENTA : URL_UPLOAD_COMPRA;
+        const resp = await fetch(url, { method:"POST", body:fd, credentials:"include" });
+        if(!resp.ok){
+          const t = await resp.text().catch(()=> ""); throw new Error(t || `HTTP ${resp.status}`);
+        }
+        let msg = "PDF cargado correctamente.";
+        try{ const j = await resp.json(); if(j?.message) msg = j.message; }catch(_){}
+        cerrarUploadModal();
+        mostrarNotificacion(msg);
+      }catch(e){
+        console.error(e);
+        mostrarNotificacion("No se pudo cargar el PDF.", "error");
+      }finally{
+        btn.innerHTML = prev;
+        btn.removeAttribute("disabled");
+      }
+    });
+
+    // Hooks: abrir modal al pulsar "Cargar PDF"
+    document.getElementById("btnCargarPDFCompra").addEventListener("click", ()=>{
+      ctx.modo = "compra";
+      abrirUploadModal("compra");
+    });
+    const bVenta = document.getElementById("btnCargarPDFVenta");
+    if(bVenta){
+      bVenta.addEventListener("click", ()=>{
+        ctx.modo = "venta";
+        abrirUploadModal("venta");
+      });
+    }
+
+async function guardarCompraFinal(){
+
+    try{
+
+        const r = await fetch(
+            "/Ecoplanet/ProgramacionCarga/CerrarCompra",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body: JSON.stringify({
+                    idruta: Number(ctx.plan)
+                })
+            }
+        );
+
+        const data = await r.json();
+
+        if(!data.success){
+
+            throw new Error(data.message);
+        }
+
+        mostrarNotificacion(data.message || "Compra guardada correctamente");
+
+        cerrar("modalCompra");
+
+        // Actualiza únicamente la tabla y conserva las fechas filtradas.
+        // No usar location.reload(), porque reinicia los filtros de fecha.
+        await refreshTablaFromFilters();
+
+    }catch(e){
+
+        mostrarNotificacion(e.message || "No se pudo guardar", "error");
+
+        console.error(e);
+    }
+}
+
+async function cargarClientes() {
+
+    const sel = document.getElementById("f_cliente");
+
+    sel.innerHTML = '<option value="">Cargando...</option>';
+
+    try {
+
+        const r = await fetch("/Ecoplanet/ProgramacionCarga/Clientes");
+        const clientes = await r.json();
+
+        sel.innerHTML = '<option value="">Seleccione un cliente</option>';
+
+        clientes.forEach(c => {
+
+            sel.innerHTML += `
+                <option value="${c.id}">
+                    ${c.nombre}
+                </option>
+            `;
+
+        });
+
+    } catch (e) {
+
+        console.error(e);
+
+        sel.innerHTML = '<option value="">Error al cargar</option>';
+
+    }
+
+}
+
+document.getElementById("f_cliente").addEventListener("change", async function () {
+    await cargarSucursalesCliente(this.value);
+});
+
+async function cargarSucursalesCliente(idCliente) {
+    const selSucursal = document.getElementById("f_sucursal");
+    selSucursal.innerHTML = '<option value="">Seleccione una sucursal</option>';
+    selSucursal.disabled = true;
+
+    if (!idCliente) return;
+
+    try {
+        const r = await fetch(`/Ecoplanet/ObtenerSucursalesClienteCP?id=${encodeURIComponent(idCliente)}`, {
+            credentials: "include"
+        });
+        if (!r.ok) throw new Error(`No se pudieron cargar las sucursales (HTTP ${r.status})`);
+
+        const respuesta = await r.json();
+        const sucursales = Array.isArray(respuesta) ? respuesta : (respuesta.items || []);
+
+        sucursales.forEach(s => {
+            const option = document.createElement("option");
+            option.value = s.id ?? s.Id ?? s.idSucursal ?? s.id_sucursal ?? "";
+            option.textContent = s.nombre ?? s.Nombre ?? s.sucursal ?? "Sucursal";
+            selSucursal.appendChild(option);
+        });
+
+        selSucursal.disabled = false;
+    } catch (e) {
+        console.error("Error cargando sucursales:", e);
+        mostrarNotificacion("No se pudieron cargar las sucursales del cliente", "error");
+    }
+}
+
+
+async function cerrarVenta() {
+    if (!ctx.plan) {
+        mostrarNotificacion("No hay una ruta seleccionada", "error");
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(
+            "/Ecoplanet/ProgramacionCarga/CerrarVenta",
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    idruta: Number(ctx.plan)
+                })
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(
+                resultado.message || "No se pudo cerrar la venta"
+            );
+        }
+
+        mostrarNotificacion(resultado.message);
+
+        cerrar("modalVenta");
+        await refreshTablaFromFilters();
+
+    } catch (error) {
+        console.error("Error cerrando venta:", error);
+        mostrarNotificacion(
+            error.message || "Error cerrando venta",
+            "error"
+        );
+    }
+}
+
+  </script>
+</body>
+</html>
+{{end}}

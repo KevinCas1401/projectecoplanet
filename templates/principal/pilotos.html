@@ -1,0 +1,522 @@
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+
+<div class="w-full">
+<div class="panel p-4 md:p-6 text-black">
+
+<!-- HEADER -->
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+    <h2 class="text-xl md:text-2xl font-bold">Pilotos Registrados</h2>
+
+    <button onclick="openModalPiloto('add')"
+    class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-md transition w-full md:w-auto">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        Nuevo Piloto
+    </button>
+</div>
+
+<!-- FILTRO -->
+<div class="flex flex-col md:flex-row flex-wrap gap-3 mb-4">
+
+    <input type="text" id="filtroNombre"
+    placeholder="Buscar por nombre..."
+    class="border p-2 rounded-lg w-full md:w-auto">
+
+    <button onclick="limpiarFiltroPiloto()"
+    class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+        Limpiar
+    </button>
+
+</div>
+
+<!-- TABLA DESKTOP -->
+<div class="hidden md:block overflow-x-auto">
+<table class="w-full text-sm border">
+
+<thead class="bg-gray-100">
+<tr>
+<th class="p-2">Nombre</th>
+<th class="p-2">DPI</th>
+<th class="p-2">Licencia</th>
+<th class="p-2">Tipo</th>
+<th class="p-2">Teléfono</th>
+<th class="p-2">Estado</th>
+<th class="p-2">Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaPilotos">
+
+{{range .pilotos}}
+<tr class="border-t"
+    data-id="{{.Id}}"
+    data-fechanac="{{.Fechanac}}"
+    data-fechaven="{{.Fechaven}}">
+<td class="p-2">{{.Nombre}}</td>
+<td class="p-2">{{.Dpi}}</td>
+<td class="p-2">{{.Licencia}}</td>
+<td class="p-2">{{.Tipo}}</td>
+<td class="p-2">{{.Telefono}}</td>
+
+<td class="p-2">
+<span class="{{if eq .Estado "activo"}}text-green-600{{else}}text-red-600{{end}} font-semibold">
+{{.Estado}}
+</span>
+</td>
+
+<td class="p-2 text-center">
+<div class="flex justify-center gap-2">
+
+<button onclick="openModalPiloto('edit', this)"
+class="bg-blue-500 text-white px-2 py-1 rounded">
+<i data-lucide="edit" class="w-4 h-4"></i>
+</button>
+
+</div>
+</td>
+</tr>
+{{end}}
+
+</tbody>
+
+</table>
+</div>
+
+<!-- MOBILE -->
+<div class="space-y-3 md:hidden">
+
+{{range .pilotos}}
+<div class="border rounded-lg p-3 shadow-sm space-y-2">
+
+<div><b>Nombre:</b> {{.Nombre}}</div>
+<div><b>DPI:</b> {{.Dpi}}</div>
+<div><b>Licencia:</b> {{.Licencia}}</div>
+<div><b>Tipo:</b> {{.Tipo}}</div>
+<div><b>Teléfono:</b> {{.Telefono}}</div>
+
+<div>
+<b>Estado:</b>
+<span class="{{if eq .Estado "activo"}}text-green-600{{else}}text-red-600{{end}} font-semibold">
+{{.Estado}}
+</span>
+</div>
+
+<button onclick="openModalPiloto('edit', this)"
+class="w-full flex items-center justify-center gap-2 bg-blue-500 text-white px-2 py-2 rounded">
+<i data-lucide="edit" class="w-4 h-4"></i>
+Editar
+</button>
+
+</div>
+{{end}}
+
+</div>
+
+</div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div id="pilotoModal"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-2xl rounded-xl shadow-lg max-h-[90vh] overflow-y-auto">
+
+<div class="flex justify-between items-center p-4 border-b bg-slate-50">
+<h3 id="modalTitlePiloto" class="font-semibold text-lg text-slate-700">Nuevo Piloto</h3>
+<button onclick="closeModalPiloto()" class="text-slate-500 hover:text-red-500">
+<i data-lucide="x"></i>
+</button>
+</div>
+
+<form id="pilotoForm" method="POST">
+
+<input type="hidden" id="idPiloto" name="idPiloto">
+
+<div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+
+    <!-- COLUMNA IZQUIERDA -->
+    <div class="space-y-4">
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Nombre completo
+            </label>
+            <input
+                type="text"
+                id="nombre"
+                name="nombre"
+                required
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Número de DPI
+            </label>
+            <input
+                type="text"
+                id="dpi"
+                name="dpi"
+                required
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Fecha de nacimiento
+            </label>
+            <input
+                type="date"
+                id="fechaNacimiento"
+                name="fechaNacimiento"
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Número de teléfono
+            </label>
+            <input
+                type="text"
+                id="telefono"
+                name="telefono"
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+    </div>
+
+    <!-- COLUMNA DERECHA -->
+    <div class="space-y-4">
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Número de licencia de conducir
+            </label>
+            <input
+                type="text"
+                id="noLicencia"
+                name="noLicencia"
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Tipo de licencia
+            </label>
+
+            <select
+                id="tipoLicencia"
+                name="tipoLicencia"
+                class="w-full mt-1 border p-2 rounded-lg">
+
+                <option value="A">Tipo A</option>
+                <option value="B">Tipo B</option>
+                <option value="C">Tipo C</option>
+                <option value="M">Tipo M</option>
+
+            </select>
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Fecha de vencimiento de la licencia
+            </label>
+            <input
+                type="date"
+                id="fechaVencimiento"
+                name="fechaVencimiento"
+                class="w-full mt-1 border p-2 rounded-lg">
+        </div>
+
+        <div>
+            <label class="text-sm text-slate-600">
+                Estado del piloto
+            </label>
+
+            <select
+                id="estado"
+                name="estado"
+                class="w-full mt-1 border p-2 rounded-lg">
+
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+
+            </select>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="flex justify-end gap-3 p-4 border-t bg-slate-50">
+
+<button type="button" onclick="closeModalPiloto()"
+class="px-4 py-2 bg-gray-300 rounded-lg">Cancelar</button>
+
+<button
+type="button"
+onclick="guardarPiloto()"
+class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-md transition">
+    Guardar
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+<!-- MODAL AUTORIZACIÓN -->
+<div id="modalAutorizarPiloto"
+class="fixed inset-0 bg-black/50 hidden z-[10000] flex items-center justify-center px-4">
+
+<div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+
+<div class="px-5 py-4 border-b">
+<h3 class="text-lg font-semibold text-slate-700">
+Autorizar actualización
+</h3>
+</div>
+
+<div class="p-5 space-y-4">
+
+<div>
+<label class="text-sm text-slate-600">
+Usuario
+</label>
+<input
+type="text"
+id="usuarioPiloto"
+class="w-full mt-1 border rounded-lg p-2">
+</div>
+
+<div>
+<label class="text-sm text-slate-600">
+Contraseña
+</label>
+<input
+type="password"
+id="passwordPiloto"
+class="w-full mt-1 border rounded-lg p-2">
+</div>
+
+<div id="mensajeAutorizarPiloto"
+class="hidden rounded-lg p-3 text-sm font-medium"></div>
+
+</div>
+
+<div class="px-5 py-4 border-t flex justify-end gap-3">
+
+<button
+type="button"
+onclick="cerrarAutorizarPiloto()"
+class="px-4 py-2 rounded-lg bg-gray-300">
+Cancelar
+</button>
+
+<button
+type="button"
+onclick="editarPiloto()"
+class="px-4 py-2 rounded-lg bg-green-600 text-white">
+Aceptar
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const pilotoModal = document.getElementById("pilotoModal");
+const pilotoForm = document.getElementById("pilotoForm");
+
+// MODAL
+function openModalPiloto(modo, btn = null) {
+
+    pilotoForm.reset();
+
+    if (modo === "edit") {
+
+        const fila = btn.closest("tr");
+
+        document.getElementById("modalTitlePiloto").textContent = "Editar Piloto";
+
+        document.getElementById("idPiloto").value = fila.dataset.id;
+        document.getElementById("nombre").value = fila.children[0].textContent.trim();
+        document.getElementById("dpi").value = fila.children[1].textContent.trim();
+        document.getElementById("noLicencia").value = fila.children[2].textContent.trim();
+        document.getElementById("tipoLicencia").value = fila.children[3].textContent.trim();
+        document.getElementById("telefono").value = fila.children[4].textContent.trim();
+
+        // Fechas
+        document.getElementById("fechaNacimiento").value = fila.dataset.fechanac;
+        document.getElementById("fechaVencimiento").value = fila.dataset.fechaven;
+
+        // Estado
+        document.getElementById("estado").value = fila.children[5].textContent.trim().toLowerCase();
+
+        pilotoForm.action = "/Ecoplanet/Pilotos/EditarPiloto_post";
+
+    } else {
+
+        document.getElementById("modalTitlePiloto").textContent = "Nuevo Piloto";
+
+        document.getElementById("idPiloto").value = "";
+        document.getElementById("estado").value = "activo";
+
+        pilotoForm.action = "/Ecoplanet/Pilotos/NuevoPiloto_post";
+    }
+
+    pilotoModal.classList.remove("hidden");
+}
+function closeModalPiloto(){
+pilotoModal.classList.add("hidden");
+}
+
+// FILTRO
+document.getElementById("filtroNombre").addEventListener("input",function(){
+let filtro=this.value.toLowerCase();
+
+document.querySelectorAll("#tablaPilotos tr").forEach(fila=>{
+let nombre=fila.children[0].textContent.toLowerCase();
+fila.style.display = nombre.includes(filtro) ? "" : "none";
+});
+});
+
+function limpiarFiltroPiloto(){
+document.getElementById("filtroNombre").value="";
+document.getElementById("filtroNombre").dispatchEvent(new Event("input"));
+}
+
+function guardarPiloto(){
+
+    if(pilotoForm.action.includes("NuevoPiloto_post")){
+        pilotoForm.submit();
+        return;
+    }
+
+    document.getElementById("usuarioPiloto").value="";
+    document.getElementById("passwordPiloto").value="";
+
+    const mensaje=document.getElementById("mensajeAutorizarPiloto");
+    mensaje.classList.add("hidden");
+    mensaje.innerHTML="";
+
+    document.getElementById("modalAutorizarPiloto").classList.remove("hidden");
+}
+
+function cerrarAutorizarPiloto(){
+
+    document.getElementById("modalAutorizarPiloto").classList.add("hidden");
+
+    limpiarMensajePiloto();
+
+    document.getElementById("usuarioPiloto").value = "";
+    document.getElementById("passwordPiloto").value = "";
+
+}
+
+function mostrarMensajePiloto(mensaje,tipo){
+
+    const div=document.getElementById("mensajeAutorizarPiloto");
+
+    div.classList.remove(
+        "hidden",
+        "bg-red-100",
+        "text-red-700",
+        "bg-green-100",
+        "text-green-700"
+    );
+
+    if(tipo==="error"){
+        div.classList.add("bg-red-100","text-red-700");
+    }else{
+        div.classList.add("bg-green-100","text-green-700");
+    }
+
+    div.innerHTML=mensaje;
+}
+
+function editarPiloto(){
+
+    const datos=new FormData(pilotoForm);
+
+    datos.append(
+        "usuario",
+        document.getElementById("usuarioPiloto").value
+    );
+
+    datos.append(
+        "password",
+        document.getElementById("passwordPiloto").value
+    );
+
+    fetch("/Ecoplanet/Pilotos/EditarPiloto_post",{
+        method:"POST",
+        body:datos
+    })
+    .then(r=>r.json())
+    .then(data=>{
+
+        if(!data.ok){
+
+            mostrarMensajePiloto(data.mensaje,"error");
+
+            document.getElementById("passwordPiloto").value="";
+            document.getElementById("passwordPiloto").focus();
+
+            return;
+        }
+
+        mostrarMensajePiloto(data.mensaje,"success");
+
+        setTimeout(()=>{
+
+            cerrarAutorizarPiloto();
+            closeModalPiloto();
+
+            location.reload();
+
+        },1000);
+
+    })
+    .catch(err=>{
+
+        console.error(err);
+
+        mostrarMensajePiloto(
+            "Ocurrió un error al actualizar el piloto.",
+            "error"
+        );
+
+    });
+
+}
+document.getElementById("usuarioPiloto").addEventListener("input", limpiarMensajePiloto);
+document.getElementById("passwordPiloto").addEventListener("input", limpiarMensajePiloto);
+
+function limpiarMensajePiloto(){
+
+    const div = document.getElementById("mensajeAutorizarPiloto");
+
+    div.classList.add("hidden");
+
+    div.classList.remove(
+        "bg-red-100",
+        "text-red-700",
+        "bg-green-100",
+        "text-green-700"
+    );
+
+    div.innerHTML = "";
+
+}
+</script>
+
+{{end}}

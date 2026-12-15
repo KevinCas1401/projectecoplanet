@@ -1,0 +1,10 @@
+
+:root {
+  --peacock-blue: #007B8A;
+}
+body {
+  background-image: url('/public/img/fondo2.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

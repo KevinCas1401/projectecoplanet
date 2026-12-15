@@ -1,0 +1,49 @@
+{{define "content"}}
+
+<main class="flex-1 flex items-center justify-center px-4 sm:px-6">
+
+  <section class="w-full max-w-3xl">
+
+<div class="panel p-8 text-center">
+
+  <h2 class="text-3xl font-bold mb-2 text-slate-800">
+    Bienvenido {{.tamila_nombre}}
+  </h2>
+
+  <p class="text-slate-500 text-sm mb-6">
+    Sistema Gestores de Reciclaje
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+      <i data-lucide="recycle" class="w-8 h-8 mx-auto mb-2 text-slate-600"></i>
+      <p class="text-sm text-slate-600">
+        Administra registros y operaciones del sistema de reciclaje.
+      </p>
+    </div>
+
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+      <i data-lucide="bar-chart-3" class="w-8 h-8 mx-auto mb-2 text-slate-600"></i>
+      <p class="text-sm text-slate-600">
+        Consulta reportes y estadísticas de materiales reciclados.
+      </p>
+    </div>
+
+  </div>
+
+  <p class="mt-6 text-xs text-slate-400">
+    Utiliza el menú lateral para navegar por el sistema.
+  </p>
+
+</div>
+
+  </section>
+
+</main>
+
+<script>
+lucide.createIcons();
+</script>
+
+{{end}}

@@ -1,0 +1,476 @@
+{{define "content"}}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+background:#f4f7fb;
+font-family:'Montserrat',sans-serif;
+color:#0f172a;
+}
+
+/* =========================
+CONTENEDOR
+========================= */
+
+.admin-container{
+width:min(950px,94%);
+margin:40px auto;
+}
+
+/* =========================
+HEADER
+========================= */
+
+.admin-header{
+background:#ffffff;
+border-radius:28px;
+padding:35px;
+margin-bottom:28px;
+box-shadow:0 12px 35px rgba(15,23,42,.06);
+border:1px solid #eef2f7;
+}
+
+.admin-title{
+margin:0 0 10px;
+font-size:34px;
+font-weight:800;
+color:#0f172a;
+}
+
+.admin-desc{
+margin:0;
+font-size:15px;
+line-height:1.7;
+color:#64748b;
+max-width:700px;
+}
+
+/* =========================
+SECCIONES
+========================= */
+
+.section-card{
+background:#fff;
+border-radius:24px;
+padding:28px;
+margin-bottom:24px;
+box-shadow:0 10px 30px rgba(15,23,42,.05);
+border:1px solid #edf2f7;
+}
+
+.section-title{
+margin:0 0 22px;
+font-size:22px;
+font-weight:800;
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+/* =========================
+FORMULARIOS
+========================= */
+
+.form-group{
+margin-bottom:18px;
+}
+
+.form-label{
+display:block;
+margin-bottom:8px;
+font-size:14px;
+font-weight:700;
+color:#334155;
+}
+
+.form-input,
+.form-textarea{
+width:100%;
+box-sizing:border-box;
+border:1px solid #dbe2ea;
+border-radius:18px;
+padding:15px 18px;
+font-family:inherit;
+font-size:14px;
+transition:.2s;
+background:#fff;
+}
+
+.form-input:focus,
+.form-textarea:focus{
+outline:none;
+border-color:#16a34a;
+box-shadow:0 0 0 5px rgba(22,163,74,.10);
+}
+
+.form-textarea{
+resize:vertical;
+min-height:160px;
+line-height:1.7;
+}
+
+/* =========================
+UPLOAD
+========================= */
+
+.upload-box{
+border:2px dashed #cbd5e1;
+border-radius:22px;
+padding:30px;
+background:#f8fafc;
+text-align:center;
+}
+
+.upload-box p{
+margin:0 0 12px;
+font-weight:700;
+color:#334155;
+}
+
+.preview-image{
+margin-top:20px;
+width:100%;
+max-width:420px;
+border-radius:20px;
+border:1px solid #e2e8f0;
+}
+
+/* =========================
+BOTON
+========================= */
+
+.save-container{
+display:flex;
+justify-content:center;
+margin-top:35px;
+margin-bottom:60px;
+}
+
+.btn-save{
+background:#16a34a;
+color:#fff;
+border:none;
+padding:18px 35px;
+border-radius:18px;
+font-size:15px;
+font-weight:700;
+cursor:pointer;
+transition:.2s;
+box-shadow:0 10px 25px rgba(22,163,74,.20);
+}
+
+.btn-save:hover{
+background:#15803d;
+transform:translateY(-2px);
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media(max-width:768px){
+
+.admin-container{
+width:94%;
+margin:20px auto;
+}
+
+.admin-header{
+padding:28px;
+border-radius:22px;
+}
+
+.admin-title{
+font-size:28px;
+}
+
+.section-card{
+padding:22px;
+}
+
+.section-title{
+font-size:20px;
+}
+
+}
+
+</style>
+
+<div class="admin-container">
+
+<!-- =========================
+HEADER
+========================= -->
+
+<div class="admin-header">
+
+<h1 class="admin-title">
+Administrar Página Nosotros
+</h1>
+
+<p class="admin-desc">
+Modifica toda la información pública de la página “Nosotros”.
+Los cambios realizados aquí aparecerán automáticamente en el sitio web.
+</p>
+
+</div>
+
+<form 
+action="/GuardarContenidoNosotros" 
+method="POST"
+enctype="multipart/form-data"
+>
+
+<!-- =========================
+NOSOTROS
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+👥 Nosotros
+</h2>
+
+<div class="form-group">
+
+<label class="form-label">
+Título Principal
+</label>
+
+<input 
+type="text"
+name="nosotros_titulo"
+class="form-input"
+value="{{.NosotrosTitulo}}"
+>
+
+</div>
+
+<div class="form-group">
+
+<label class="form-label">
+Descripción Principal
+</label>
+
+<textarea 
+name="nosotros_descripcion"
+class="form-textarea"
+>{{.NosotrosDescripcion}}</textarea>
+
+</div>
+
+</div>
+
+<!-- =========================
+QUIENES SOMOS
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+🏢 Quiénes Somos
+</h2>
+
+<div class="form-group">
+
+<label class="form-label">
+Título
+</label>
+
+<input 
+type="text"
+name="quienes_somos_titulo"
+class="form-input"
+value="{{.QuienesSomosTitulo}}"
+>
+
+</div>
+
+<div class="form-group">
+
+<label class="form-label">
+Contenido
+</label>
+
+<textarea 
+name="quienes_somos"
+class="form-textarea"
+>{{.QuienesSomos}}</textarea>
+
+</div>
+
+</div>
+
+<!-- =========================
+QUE HACEMOS
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+♻️ Qué Hacemos
+</h2>
+
+<div class="form-group">
+
+<label class="form-label">
+Título
+</label>
+
+<input 
+type="text"
+name="que_hacemos_titulo"
+class="form-input"
+value="{{.QueHacemosTitulo}}"
+>
+
+</div>
+
+<div class="form-group">
+
+<label class="form-label">
+Contenido
+</label>
+
+<textarea 
+name="que_hacemos"
+class="form-textarea"
+>{{.QueHacemos}}</textarea>
+
+</div>
+
+</div>
+
+<!-- =========================
+MISION
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+🎯 Misión
+</h2>
+
+<div class="form-group">
+
+<label class="form-label">
+Título
+</label>
+
+<input 
+type="text"
+name="mision_titulo"
+class="form-input"
+value="{{.MisionTitulo}}"
+>
+
+</div>
+
+<div class="form-group">
+
+<label class="form-label">
+Contenido
+</label>
+
+<textarea 
+name="mision"
+class="form-textarea"
+>{{.Mision}}</textarea>
+
+</div>
+
+</div>
+
+<!-- =========================
+VISION
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+🚀 Visión
+</h2>
+
+<div class="form-group">
+
+<label class="form-label">
+Título
+</label>
+
+<input 
+type="text"
+name="vision_titulo"
+class="form-input"
+value="{{.VisionTitulo}}"
+>
+
+</div>
+
+<div class="form-group">
+
+<label class="form-label">
+Contenido
+</label>
+
+<textarea 
+name="vision"
+class="form-textarea"
+>{{.Vision}}</textarea>
+
+</div>
+
+</div>
+
+<!-- =========================
+LICENCIA
+========================= -->
+
+<div class="section-card">
+
+<h2 class="section-title">
+📄 Licencia Ambiental
+</h2>
+
+<div class="upload-box">
+
+<p>
+Selecciona una nueva imagen
+</p>
+
+<input 
+type="file"
+name="licencia_imagen"
+>
+
+<img 
+src="{{.LicenciaImagen}}"
+class="preview-image"
+>
+
+</div>
+
+</div>
+
+<!-- =========================
+BOTON GENERAL
+========================= -->
+
+<div class="save-container">
+
+<button 
+type="submit"
+class="btn-save"
+>
+💾 Guardar Todos los Cambios
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+{{end}}

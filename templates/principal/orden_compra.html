@@ -1,0 +1,2154 @@
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+
+    <div class="w-full">
+
+        <div class="panel p-4 md:p-6 text-black">
+
+            <!-- =====================================================
+                 LISTADO DE ORDENES DE COMPRA
+            ====================================================== -->
+
+            <div id="listaOrdenesCompra">
+
+                <!-- HEADER -->
+
+                <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+                    <div>
+
+                        <h2 class="text-xl md:text-2xl font-bold">
+                            Órdenes de Compra
+                        </h2>
+
+                        <p class="text-sm text-gray-500 mt-1">
+                            Registro y control de órdenes de compra
+                        </p>
+
+                    </div>
+
+
+                    <!-- NUEVA OC -->
+
+                    <button
+                        type="button"
+                        onclick="mostrarNuevaOC()"
+                        class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-md transition w-full md:w-auto">
+
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+
+                        Nueva OC
+
+                    </button>
+
+                </div>
+
+
+                <!-- FILTROS -->
+
+                <div class="flex flex-col md:flex-row flex-wrap gap-3 mb-4">
+
+                    <input
+                        type="text"
+                        id="filtroOC"
+                        placeholder="Buscar No. OC..."
+                        class="border p-2 rounded-lg w-full md:w-auto">
+
+
+                    <input
+                        type="text"
+                        id="filtroProveedor"
+                        placeholder="Buscar proveedor..."
+                        class="border p-2 rounded-lg w-full md:w-auto">
+
+
+                    <select
+                        id="filtroEstado"
+                        class="border p-2 rounded-lg w-full md:w-auto">
+
+                        <option value="">
+                            Todos los estados
+                        </option>
+
+                        <option value="BORRADOR">
+                            Borrador
+                        </option>
+
+                        <option value="EMITIDA">
+                            Emitida
+                        </option>
+
+                        <option value="APROBADA">
+                            Aprobada
+                        </option>
+
+                        <option value="EN_PROCESO">
+                            En proceso
+                        </option>
+
+                        <option value="COMPLETADA">
+                            Completada
+                        </option>
+
+                        <option value="ANULADA">
+                            Anulada
+                        </option>
+
+                    </select>
+
+
+                    <button
+                        type="button"
+                        onclick="limpiarFiltrosOC()"
+                        class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+
+                        Limpiar
+
+                    </button>
+
+                </div>
+
+
+                <!-- =================================================
+                     TABLA DESKTOP
+                ================================================== -->
+
+                <div class="hidden md:block overflow-x-auto">
+
+                    <table class="w-full text-sm border">
+
+                        <thead class="bg-gray-100">
+
+                            <tr>
+
+                                <th class="p-2 text-left">
+                                    No. OC
+                                </th>
+
+                                <th class="p-2 text-left">
+                                    Fecha
+                                </th>
+
+                                <th class="p-2 text-left">
+                                    Proveedor
+                                </th>
+
+                                <th class="p-2 text-right">
+                                    Total
+                                </th>
+
+                                <th class="p-2 text-center">
+                                    Estado
+                                </th>
+
+                                <th class="p-2 text-center">
+                                    Acciones
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="tablaOrdenesCompra">
+
+                            {{range .ordenes}}
+
+                            <tr
+                                class="border-t"
+                                data-id="{{.IDOrdenCompra}}"
+                                data-numero="{{.NumeroOC}}"
+                                data-proveedor="{{.ProveedorNombre}}"
+                                data-estado="{{.Estado}}">
+
+
+                                <!-- No. OC -->
+
+                                <td class="p-2 font-semibold">
+                                    {{.NumeroOC}}
+                                </td>
+
+
+                                <!-- FECHA -->
+
+                                <td class="p-2">
+                                    {{.FechaEmision}}
+                                </td>
+
+
+                                <!-- PROVEEDOR -->
+
+                                <td class="p-2">
+                                    {{.ProveedorNombre}}
+                                </td>
+
+
+                                <!-- TOTAL -->
+
+                                <td class="p-2 text-right font-semibold">
+                                    Q {{printf "%.2f" .Total}}
+                                </td>
+
+
+                                <!-- ESTADO -->
+
+                                <td class="p-2 text-center">
+
+                                    {{if eq .Estado "BORRADOR"}}
+
+                                    <span class="text-gray-600 font-semibold">
+                                        BORRADOR
+                                    </span>
+
+                                    {{else if eq .Estado "EMITIDA"}}
+
+                                    <span class="text-blue-600 font-semibold">
+                                        EMITIDA
+                                    </span>
+
+                                    {{else if eq .Estado "APROBADA"}}
+
+                                    <span class="text-green-600 font-semibold">
+                                        APROBADA
+                                    </span>
+
+                                    {{else if eq .Estado "EN_PROCESO"}}
+
+                                    <span class="text-yellow-600 font-semibold">
+                                        EN PROCESO
+                                    </span>
+
+                                    {{else if eq .Estado "COMPLETADA"}}
+
+                                    <span class="text-green-700 font-semibold">
+                                        COMPLETADA
+                                    </span>
+
+                                    {{else if eq .Estado "ANULADA"}}
+
+                                    <span class="text-red-600 font-semibold">
+                                        ANULADA
+                                    </span>
+
+                                    {{end}}
+
+                                </td>
+
+
+                                <!-- ACCIONES -->
+
+                                <td class="p-2 text-center">
+
+                                    <div class="flex justify-center gap-2">
+
+                                        <!-- VER -->
+
+                                        <button
+                                            type="button"
+                                            onclick="verOrdenCompra('{{.IDOrdenCompra}}')"
+                                            class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded"
+                                            title="Ver OC">
+
+                                            <i
+                                                data-lucide="eye"
+                                                class="w-4 h-4">
+                                            </i>
+
+                                        </button>
+
+
+                                        <!-- ANULAR -->
+
+                                        {{if ne .Estado "ANULADA"}}
+
+                                        <button
+                                            type="button"
+                                            onclick="anularOrdenCompra('{{.IDOrdenCompra}}')"
+                                            class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded"
+                                            title="Anular OC">
+
+                                            <i
+                                                data-lucide="ban"
+                                                class="w-4 h-4">
+                                            </i>
+
+                                        </button>
+
+                                        {{end}}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {{end}}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- =================================================
+                     VISTA MOBILE
+                ================================================== -->
+
+                <div
+                    id="ordenesMobile"
+                    class="space-y-3 md:hidden">
+
+                    {{range .ordenes}}
+
+                    <div
+                        class="border rounded-lg p-3 shadow-sm space-y-2"
+                        data-id="{{.IDOrdenCompra}}"
+                        data-numero="{{.NumeroOC}}"
+                        data-proveedor="{{.ProveedorNombre}}"
+                        data-estado="{{.Estado}}">
+
+
+                        <div>
+                            <b>OC:</b>
+                            {{.NumeroOC}}
+                        </div>
+
+
+                        <div>
+                            <b>Fecha:</b>
+                            {{.FechaEmision}}
+                        </div>
+
+
+                        <div>
+                            <b>Proveedor:</b>
+                            {{.ProveedorNombre}}
+                        </div>
+
+
+                        <div>
+                            <b>Total:</b>
+                            Q {{printf "%.2f" .Total}}
+                        </div>
+
+
+                        <div>
+
+                            <b>Estado:</b>
+
+                            {{if eq .Estado "BORRADOR"}}
+
+                            <span class="text-gray-600 font-semibold">
+                                BORRADOR
+                            </span>
+
+                            {{else if eq .Estado "EMITIDA"}}
+
+                            <span class="text-blue-600 font-semibold">
+                                EMITIDA
+                            </span>
+
+                            {{else if eq .Estado "APROBADA"}}
+
+                            <span class="text-green-600 font-semibold">
+                                APROBADA
+                            </span>
+
+                            {{else if eq .Estado "EN_PROCESO"}}
+
+                            <span class="text-yellow-600 font-semibold">
+                                EN PROCESO
+                            </span>
+
+                            {{else if eq .Estado "COMPLETADA"}}
+
+                            <span class="text-green-700 font-semibold">
+                                COMPLETADA
+                            </span>
+
+                            {{else if eq .Estado "ANULADA"}}
+
+                            <span class="text-red-600 font-semibold">
+                                ANULADA
+                            </span>
+
+                            {{end}}
+
+                        </div>
+
+
+                        <!-- ACCIONES MOBILE -->
+
+                        <div class="flex gap-2 pt-2">
+
+                            <!-- VER -->
+
+                            <button
+                                type="button"
+                                onclick="verOrdenCompra('{{.IDOrdenCompra}}')"
+                                class="flex-1 flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-2 py-2 rounded">
+
+                                <i
+                                    data-lucide="eye"
+                                    class="w-4 h-4">
+                                </i>
+
+                                Ver
+
+                            </button>
+
+
+                            <!-- ANULAR -->
+
+                            {{if ne .Estado "ANULADA"}}
+
+                            <button
+                                type="button"
+                                onclick="anularOrdenCompra('{{.IDOrdenCompra}}')"
+                                class="flex-1 flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white px-2 py-2 rounded">
+
+                                <i
+                                    data-lucide="ban"
+                                    class="w-4 h-4">
+                                </i>
+
+                                Anular
+
+                            </button>
+
+                            {{end}}
+
+                        </div>
+
+                    </div>
+
+                    {{end}}
+
+                </div>
+
+
+                <!-- =================================================
+                     SIN RESULTADOS
+                ================================================== -->
+
+                <div
+                    id="sinResultadosOC"
+                    class="hidden text-center py-8 text-gray-500">
+
+                    <i
+                        data-lucide="file-search"
+                        class="w-10 h-10 mx-auto mb-2">
+                    </i>
+
+                    <p>
+                        No se encontraron órdenes de compra.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 FORMULARIO NUEVA ORDEN DE COMPRA
+            ====================================================== -->
+
+            <div
+                id="formularioNuevaOC"
+                class="hidden">
+
+
+                <!-- HEADER DEL FORMULARIO -->
+
+                <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+                    <div>
+
+                        <h2 class="text-xl md:text-2xl font-bold">
+                            Nueva Orden de Compra
+                        </h2>
+
+                        <p class="text-sm text-gray-500 mt-1">
+                            Registro de una nueva orden de compra
+                        </p>
+
+                    </div>
+
+
+                    <!-- REGRESAR -->
+
+                    <button
+                        type="button"
+                        onclick="regresarOrdenesCompra()"
+                        class="flex items-center justify-center gap-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg shadow-md transition">
+
+                        <i
+                            data-lucide="arrow-left"
+                            class="w-5 h-5">
+                        </i>
+
+                        Regresar
+
+                    </button>
+
+                </div>
+
+
+                <form
+                    id="formNuevaOC"
+                    method="POST">
+
+
+                    <!-- =================================================
+                         DATOS GENERALES
+                    ================================================== -->
+
+                    <div class="border rounded-xl p-5 mb-5">
+
+                        <div class="flex items-center gap-2 mb-4">
+
+                            <i
+                                data-lucide="file-text"
+                                class="w-5 h-5 text-gray-600">
+                            </i>
+
+                            <h3 class="text-lg font-semibold">
+                                Datos de la Orden de Compra
+                            </h3>
+
+                        </div>
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+
+                            <!-- NUMERO OC -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    No. OC
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="numeroOC"
+                                    name="numeroOC"
+                                    placeholder="Automático"
+                                    readonly
+                                    class="w-full mt-1 border p-2 rounded-lg bg-gray-100">
+
+                            </div>
+
+
+                            <!-- FECHA EMISION -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Fecha de emisión
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="fechaEmision"
+                                    name="fechaEmision"
+                                    required
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- FECHA REQUERIDA -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Fecha requerida
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="fechaRequerida"
+                                    name="fechaRequerida"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- CONDICION DE PAGO -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Condición de pago
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="condicionPago"
+                                    name="condicionPago"
+                                    placeholder="Ej. Crédito 30 días"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+
+
+                            <!-- MONEDA -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Moneda
+                                </label>
+
+                                <select
+                                    id="moneda"
+                                    name="moneda"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                                    <option value="GTQ">
+                                        Quetzales (GTQ)
+                                    </option>
+
+                                    <option value="USD">
+                                        Dólares (USD)
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DATOS DEL PROVEEDOR
+                    ================================================== -->
+
+                    <div class="border rounded-xl p-5 mb-5">
+
+                        <div class="flex items-center gap-2 mb-4">
+
+                            <i
+                                data-lucide="building-2"
+                                class="w-5 h-5 text-gray-600">
+                            </i>
+
+                            <h3 class="text-lg font-semibold">
+                                Datos del proveedor
+                            </h3>
+
+                        </div>
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+
+                            <!-- NOMBRE -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Nombre del proveedor *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="proveedorNombre"
+                                    name="proveedorNombre"
+                                    required
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- NIT -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    NIT
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="proveedorNIT"
+                                    name="proveedorNIT"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- DIRECCION -->
+
+                            <div class="md:col-span-2">
+
+                                <label class="text-sm text-slate-600">
+                                    Dirección
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="proveedorDireccion"
+                                    name="proveedorDireccion"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- CONTACTO -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Contacto
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="proveedorContacto"
+                                    name="proveedorContacto"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- TELEFONO -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Teléfono
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="proveedorTelefono"
+                                    name="proveedorTelefono"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- CORREO -->
+
+                            <div class="md:col-span-2">
+
+                                <label class="text-sm text-slate-600">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="proveedorCorreo"
+                                    name="proveedorCorreo"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DATOS BANCARIOS
+                    ================================================== -->
+
+                    <div class="border rounded-xl p-5 mb-5">
+
+                        <div class="flex items-center gap-2 mb-4">
+
+                            <i
+                                data-lucide="landmark"
+                                class="w-5 h-5 text-gray-600">
+                            </i>
+
+                            <h3 class="text-lg font-semibold">
+                                Datos bancarios
+                            </h3>
+
+                        </div>
+
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+
+                            <!-- BANCO -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Banco
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="banco"
+                                    name="banco"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- NUMERO CUENTA -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Número de cuenta
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="numeroCuenta"
+                                    name="numeroCuenta"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                            </div>
+
+
+                            <!-- TIPO CUENTA -->
+
+                            <div>
+
+                                <label class="text-sm text-slate-600">
+                                    Tipo de cuenta
+                                </label>
+
+                                <select
+                                    id="tipoCuenta"
+                                    name="tipoCuenta"
+                                    class="w-full mt-1 border p-2 rounded-lg">
+
+                                    <option value="">
+                                        Seleccionar
+                                    </option>
+
+                                    <option value="MONETARIA">
+                                        Monetaria
+                                    </option>
+
+                                    <option value="AHORRO">
+                                        Ahorro
+                                    </option>
+
+                                    <option value="OTRA">
+                                        Otra
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DETALLE DE LA ORDEN
+                    ================================================== -->
+
+                    <div class="border rounded-xl p-5 mb-5">
+
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-4">
+
+                            <div class="flex items-center gap-2">
+
+                                <i
+                                    data-lucide="list"
+                                    class="w-5 h-5 text-gray-600">
+                                </i>
+
+                                <h3 class="text-lg font-semibold">
+                                    Detalle de la compra
+                                </h3>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                onclick="agregarLineaOC()"
+                                class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+
+                                <i
+                                    data-lucide="plus"
+                                    class="w-4 h-4">
+                                </i>
+
+                                Agregar línea
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- TABLA DETALLE -->
+
+                        <div class="overflow-x-auto">
+
+                            <table class="w-full text-sm border">
+
+                                <thead class="bg-gray-100">
+
+                                    <tr>
+
+                                        <th class="p-2 text-left">
+                                            Descripción
+                                        </th>
+
+                                        <th class="p-2 text-center w-28">
+                                            Cantidad
+                                        </th>
+
+                                        <th class="p-2 text-left w-32">
+                                            Unidad
+                                        </th>
+
+                                        <th class="p-2 text-right w-36">
+                                            Precio
+                                        </th>
+
+                                        <th class="p-2 text-right w-32">
+                                            Descuento
+                                        </th>
+
+                                        <th class="p-2 text-right w-36">
+                                            Total
+                                        </th>
+
+                                        <th class="p-2 text-center w-16">
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody id="detalleOC">
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         TOTALES
+                    ================================================== -->
+
+                    <div class="flex justify-end mb-5">
+
+                        <div class="w-full md:w-96 border rounded-xl p-5 bg-gray-50">
+
+                            <!-- SUBTOTAL -->
+
+                            <div class="flex justify-between py-1">
+
+                                <span>
+                                    Subtotal
+                                </span>
+
+                                <span
+                                    id="textoSubtotal"
+                                    class="font-semibold">
+
+                                    Q 0.00
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- DESCUENTO -->
+
+                            <div class="flex justify-between py-1">
+
+                                <span>
+                                    Descuento
+                                </span>
+
+                                <span
+                                    id="textoDescuento"
+                                    class="font-semibold">
+
+                                    Q 0.00
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- IVA -->
+
+                            <div class="flex justify-between items-center py-1">
+
+                                <label class="flex items-center gap-2 cursor-pointer">
+
+                                    <input
+                                        type="checkbox"
+                                        id="aplicarIVA"
+                                        name="aplicarIVA"
+                                        onchange="calcularTotalesOC()"
+                                        class="w-4 h-4">
+
+                                    <span>
+                                        Aplicar IVA (12%)
+                                    </span>
+
+                                </label>
+
+
+                                <span
+                                    id="textoIVA"
+                                    class="font-semibold">
+
+                                    Q 0.00
+
+                                </span>
+
+                            </div>
+
+
+                            <!-- TOTAL -->
+
+                            <div class="border-t mt-3 pt-3 flex justify-between text-lg">
+
+                                <span class="font-bold">
+                                    TOTAL
+                                </span>
+
+                                <span
+                                    id="textoTotal"
+                                    class="font-bold">
+
+                                    Q 0.00
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         VALORES PARA ENVIAR AL SERVIDOR
+                    ================================================== -->
+
+                    <input
+                        type="hidden"
+                        id="valorSubtotal"
+                        name="subtotal"
+                        value="0">
+
+                    <input
+                        type="hidden"
+                        id="valorDescuento"
+                        name="descuento"
+                        value="0">
+
+                    <input
+                        type="hidden"
+                        id="valorIVA"
+                        name="iva"
+                        value="0">
+
+                    <input
+                        type="hidden"
+                        id="valorTotal"
+                        name="total"
+                        value="0">
+
+
+                    <!-- =================================================
+                         OBSERVACIONES
+                    ================================================== -->
+
+                    <div class="border rounded-xl p-5 mb-5">
+
+                        <label class="text-sm text-slate-600">
+                            Observaciones
+                        </label>
+
+                        <textarea
+                            id="observaciones"
+                            name="observaciones"
+                            rows="4"
+                            placeholder="Ingrese observaciones o condiciones adicionales..."
+                            class="w-full mt-1 border p-2 rounded-lg resize-y"></textarea>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         BOTONES
+                    ================================================== -->
+
+                    <div class="flex flex-col md:flex-row justify-end gap-3">
+
+                        <!-- CANCELAR -->
+
+                        <button
+                            type="button"
+                            onclick="regresarOrdenesCompra()"
+                            class="flex items-center justify-center gap-2 px-5 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded-lg">
+
+                            <i
+                                data-lucide="x"
+                                class="w-4 h-4">
+                            </i>
+
+                            Cancelar
+
+                        </button>
+
+
+                        <!-- GUARDAR -->
+
+                        <button
+                            type="button"
+                            onclick="guardarNuevaOC(this)"
+                            class="flex items-center justify-center gap-2 px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-md">
+
+                            <i
+                                data-lucide="save"
+                                class="w-4 h-4">
+                            </i>
+
+                            Guardar OC
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- =============================================================
+     JAVASCRIPT
+============================================================== -->
+
+<script>
+
+
+// ============================================================
+// MOSTRAR NUEVA OC
+// ============================================================
+
+function mostrarNuevaOC() {
+
+    document
+        .getElementById("listaOrdenesCompra")
+        .classList
+        .add("hidden");
+
+
+    document
+        .getElementById("formularioNuevaOC")
+        .classList
+        .remove("hidden");
+
+
+    prepararNuevaOC();
+
+}
+
+
+// ============================================================
+// REGRESAR AL LISTADO
+// ============================================================
+
+function regresarOrdenesCompra() {
+
+    document
+        .getElementById("formularioNuevaOC")
+        .classList
+        .add("hidden");
+
+
+    document
+        .getElementById("listaOrdenesCompra")
+        .classList
+        .remove("hidden");
+
+}
+
+
+// ============================================================
+// PREPARAR NUEVA OC
+// ============================================================
+
+function prepararNuevaOC() {
+
+    const formulario =
+        document.getElementById("formNuevaOC");
+
+
+    formulario.reset();
+
+
+    // ========================================================
+    // REINICIAR VALORES OCULTOS
+    // ========================================================
+
+    document
+        .getElementById("valorSubtotal")
+        .value = "0";
+
+
+    document
+        .getElementById("valorDescuento")
+        .value = "0";
+
+
+    document
+        .getElementById("valorIVA")
+        .value = "0";
+
+
+    document
+        .getElementById("valorTotal")
+        .value = "0";
+
+
+    // ========================================================
+    // FECHA ACTUAL
+    // ========================================================
+
+    const hoy =
+        new Date()
+            .toISOString()
+            .split("T")[0];
+
+
+    document
+        .getElementById("fechaEmision")
+        .value = hoy;
+
+
+    // ========================================================
+    // LIMPIAR DETALLE
+    // ========================================================
+
+    document
+        .getElementById("detalleOC")
+        .innerHTML = "";
+
+
+    // ========================================================
+    // REINICIAR TOTALES VISUALES
+    // ========================================================
+
+    document
+        .getElementById("textoSubtotal")
+        .textContent = "Q 0.00";
+
+
+    document
+        .getElementById("textoDescuento")
+        .textContent = "Q 0.00";
+
+
+    document
+        .getElementById("textoIVA")
+        .textContent = "Q 0.00";
+
+
+    document
+        .getElementById("textoTotal")
+        .textContent = "Q 0.00";
+
+
+    // ========================================================
+    // AGREGAR PRIMERA LINEA
+    // ========================================================
+
+    agregarLineaOC();
+
+}
+
+
+// ============================================================
+// AGREGAR LINEA
+// ============================================================
+
+function agregarLineaOC() {
+
+    const tbody =
+        document.getElementById("detalleOC");
+
+
+    const fila =
+        document.createElement("tr");
+
+
+    fila.className = "border-t";
+
+
+    fila.innerHTML = `
+
+        <td class="p-2">
+
+            <input
+                type="text"
+                name="descripcion[]"
+                placeholder="Descripción"
+                required
+                class="w-full border p-2 rounded-lg">
+
+        </td>
+
+
+        <td class="p-2">
+
+            <input
+                type="number"
+                name="cantidad[]"
+                value="1"
+                min="0"
+                step="0.001"
+                oninput="calcularFilaOC(this)"
+                class="w-full border p-2 rounded-lg text-right">
+
+        </td>
+
+
+        <td class="p-2">
+
+            <input
+                type="text"
+                name="unidadMedida[]"
+                placeholder="Unidad"
+                class="w-full border p-2 rounded-lg">
+
+        </td>
+
+
+        <td class="p-2">
+
+            <input
+                type="number"
+                name="precioUnitario[]"
+                value="0"
+                min="0"
+                step="0.01"
+                oninput="calcularFilaOC(this)"
+                class="w-full border p-2 rounded-lg text-right">
+
+        </td>
+
+
+        <td class="p-2">
+
+            <input
+                type="number"
+                name="descuento[]"
+                value="0"
+                min="0"
+                step="0.01"
+                oninput="calcularFilaOC(this)"
+                class="w-full border p-2 rounded-lg text-right">
+
+        </td>
+
+
+        <td class="p-2 text-right">
+
+            <span class="totalLinea font-semibold">
+                Q 0.00
+            </span>
+
+        </td>
+
+
+        <td class="p-2 text-center">
+
+            <button
+                type="button"
+                onclick="eliminarLineaOC(this)"
+                class="bg-red-500 hover:bg-red-600 text-white p-2 rounded"
+                title="Eliminar línea">
+
+                <i
+                    data-lucide="trash-2"
+                    class="w-4 h-4">
+                </i>
+
+            </button>
+
+        </td>
+
+    `;
+
+
+    tbody.appendChild(fila);
+
+
+    // ========================================================
+    // ACTUALIZAR ICONOS
+    // ========================================================
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+
+    }
+
+}
+
+
+// ============================================================
+// ELIMINAR LINEA
+// ============================================================
+
+function eliminarLineaOC(boton) {
+
+    const fila =
+        boton.closest("tr");
+
+
+    fila.remove();
+
+
+    calcularTotalesOC();
+
+}
+
+
+// ============================================================
+// CALCULAR LINEA
+// ============================================================
+
+function calcularFilaOC(input) {
+
+    const fila =
+        input.closest("tr");
+
+
+    const cantidad =
+        parseFloat(
+            fila.querySelector(
+                'input[name="cantidad[]"]'
+            ).value
+        ) || 0;
+
+
+    const precio =
+        parseFloat(
+            fila.querySelector(
+                'input[name="precioUnitario[]"]'
+            ).value
+        ) || 0;
+
+
+    const descuento =
+        parseFloat(
+            fila.querySelector(
+                'input[name="descuento[]"]'
+            ).value
+        ) || 0;
+
+
+    const subtotal =
+        cantidad * precio;
+
+
+    const total =
+        Math.max(
+            subtotal - descuento,
+            0
+        );
+
+
+    fila.querySelector(
+        ".totalLinea"
+    ).textContent =
+        "Q " + total.toFixed(2);
+
+
+    calcularTotalesOC();
+
+}
+
+
+// ============================================================
+// CALCULAR TOTALES
+// ============================================================
+
+function calcularTotalesOC() {
+
+    let subtotal = 0;
+
+    let descuento = 0;
+
+
+    // ========================================================
+    // RECORRER LINEAS
+    // ========================================================
+
+    document
+        .querySelectorAll("#detalleOC tr")
+        .forEach(fila => {
+
+            const cantidad =
+                parseFloat(
+                    fila.querySelector(
+                        'input[name="cantidad[]"]'
+                    )?.value
+                ) || 0;
+
+
+            const precio =
+                parseFloat(
+                    fila.querySelector(
+                        'input[name="precioUnitario[]"]'
+                    )?.value
+                ) || 0;
+
+
+            const desc =
+                parseFloat(
+                    fila.querySelector(
+                        'input[name="descuento[]"]'
+                    )?.value
+                ) || 0;
+
+
+            subtotal +=
+                cantidad * precio;
+
+
+            descuento +=
+                desc;
+
+        });
+
+
+    // ========================================================
+    // SUBTOTAL MENOS DESCUENTO
+    // ========================================================
+
+    const subtotalConDescuento =
+        Math.max(
+            subtotal - descuento,
+            0
+        );
+
+
+    // ========================================================
+    // IVA OPCIONAL
+    // ========================================================
+
+    const aplicarIVA =
+        document
+            .getElementById("aplicarIVA")
+            .checked;
+
+
+    const iva =
+        aplicarIVA
+            ? subtotalConDescuento * 0.12
+            : 0;
+
+
+    // ========================================================
+    // TOTAL
+    // ========================================================
+
+    const total =
+        subtotalConDescuento + iva;
+
+
+    // ========================================================
+    // MOSTRAR EN PANTALLA
+    // ========================================================
+
+    document
+        .getElementById("textoSubtotal")
+        .textContent =
+            "Q " + subtotal.toFixed(2);
+
+
+    document
+        .getElementById("textoDescuento")
+        .textContent =
+            "Q " + descuento.toFixed(2);
+
+
+    document
+        .getElementById("textoIVA")
+        .textContent =
+            "Q " + iva.toFixed(2);
+
+
+    document
+        .getElementById("textoTotal")
+        .textContent =
+            "Q " + total.toFixed(2);
+
+
+    // ========================================================
+    // VALORES PARA ENVIAR AL SERVIDOR
+    // ========================================================
+
+    document
+        .getElementById("valorSubtotal")
+        .value =
+            subtotal.toFixed(2);
+
+
+    document
+        .getElementById("valorDescuento")
+        .value =
+            descuento.toFixed(2);
+
+
+    document
+        .getElementById("valorIVA")
+        .value =
+            iva.toFixed(2);
+
+
+    document
+        .getElementById("valorTotal")
+        .value =
+            total.toFixed(2);
+
+}
+
+
+// ============================================================
+// GUARDAR OC
+// ============================================================
+
+async function guardarNuevaOC(boton) {
+
+    const formulario =
+        document.getElementById("formNuevaOC");
+
+
+    // ========================================================
+    // VALIDAR FORMULARIO
+    // ========================================================
+
+    if (!formulario.checkValidity()) {
+
+        formulario.reportValidity();
+
+        return;
+
+    }
+
+
+    // ========================================================
+    // CALCULAR TOTALES ANTES DE ENVIAR
+    // ========================================================
+
+    calcularTotalesOC();
+
+
+    // ========================================================
+    // VALIDAR LINEAS
+    // ========================================================
+
+    const lineas =
+        document.querySelectorAll(
+            "#detalleOC tr"
+        );
+
+
+    if (lineas.length === 0) {
+
+        alert(
+            "La orden de compra debe contener al menos una línea."
+        );
+
+        return;
+
+    }
+
+
+    // ========================================================
+    // DESACTIVAR BOTON
+    // ========================================================
+
+    boton.disabled = true;
+
+
+    boton.innerHTML = `
+    
+        <i
+            data-lucide="loader-2"
+            class="w-4 h-4 animate-spin">
+        </i>
+
+        Generando OC...
+
+    `;
+
+
+    if (typeof lucide !== "undefined") {
+
+        lucide.createIcons();
+
+    }
+
+
+    try {
+
+        // ====================================================
+        // FORM DATA
+        // ====================================================
+
+        const formData =
+            new FormData(formulario);
+
+
+        // ====================================================
+        // ENVIAR AL SERVIDOR
+        // ====================================================
+
+        const respuesta =
+            await fetch(
+                "/Ecoplanet/Orden_Compra/Guardar",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+
+        // ====================================================
+        // VALIDAR RESPUESTA
+        // ====================================================
+
+        if (!respuesta.ok) {
+
+            const mensaje =
+                await respuesta.text();
+
+
+            throw new Error(
+                mensaje ||
+                "Error al guardar la Orden de Compra."
+            );
+
+        }
+
+
+        // ====================================================
+        // RECIBIR PDF
+        // ====================================================
+
+        const blob =
+            await respuesta.blob();
+
+
+        // ====================================================
+        // CREAR URL TEMPORAL
+        // ====================================================
+
+        const url =
+            window.URL.createObjectURL(
+                blob
+            );
+
+
+        // ====================================================
+        // ABRIR PDF
+        // ====================================================
+
+        const ventana =
+            window.open(
+                url,
+                "_blank"
+            );
+
+
+        // ====================================================
+        // SI EL NAVEGADOR BLOQUEA LA VENTANA
+        // ====================================================
+
+        if (!ventana) {
+
+            alert(
+                "El navegador bloqueó la ventana del PDF. Permite ventanas emergentes para este sitio."
+            );
+
+        }
+
+
+        // ====================================================
+        // LIBERAR URL DESPUES DE 60 SEGUNDOS
+        // ====================================================
+
+        setTimeout(() => {
+
+            window.URL.revokeObjectURL(
+                url
+            );
+
+        }, 60000);
+
+
+        // ====================================================
+        // ACTUALIZAR LISTADO
+        // ====================================================
+
+        setTimeout(() => {
+
+            window.location.reload();
+
+        }, 1000);
+
+
+    } catch (error) {
+
+        console.error(
+            "ERROR GUARDANDO OC:",
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Ocurrió un error al guardar la Orden de Compra."
+        );
+
+
+        // ====================================================
+        // RESTAURAR BOTON
+        // ====================================================
+
+        boton.disabled = false;
+
+
+        boton.innerHTML = `
+
+            <i
+                data-lucide="save"
+                class="w-4 h-4">
+            </i>
+
+            Guardar OC
+
+        `;
+
+
+        if (typeof lucide !== "undefined") {
+
+            lucide.createIcons();
+
+        }
+
+    }
+
+}
+
+
+// ============================================================
+// VER OC
+// ============================================================
+
+function verOrdenCompra(id) {
+
+    if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
+        alert("El ID de la orden de compra no es válido.");
+        return;
+    }
+
+    // Abrir el PDF de la orden guardada en una pestaña nueva.
+    window.open(
+        `/Ecoplanet/Orden_Compra/Ver/${encodeURIComponent(id)}`,
+        "_blank",
+        "noopener"
+    );
+
+}
+
+
+// ============================================================
+// ANULAR OC
+// ============================================================
+
+function anularOrdenCompra(id) {
+
+    alert(
+        "La función para anular la OC se implementará posteriormente."
+    );
+
+}
+
+
+// ============================================================
+// FILTRAR ORDENES
+// ============================================================
+
+function filtrarOrdenesCompra() {
+
+    const filtroOC =
+        document
+            .getElementById("filtroOC")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const filtroProveedor =
+        document
+            .getElementById("filtroProveedor")
+            .value
+            .toLowerCase()
+            .trim();
+
+
+    const filtroEstado =
+        document
+            .getElementById("filtroEstado")
+            .value
+            .toUpperCase();
+
+
+    let resultados = 0;
+
+
+    // ========================================================
+    // DESKTOP
+    // ========================================================
+
+    document
+        .querySelectorAll(
+            "#tablaOrdenesCompra tr"
+        )
+        .forEach(fila => {
+
+            const numero =
+                (
+                    fila.dataset.numero ||
+                    ""
+                ).toLowerCase();
+
+
+            const proveedor =
+                (
+                    fila.dataset.proveedor ||
+                    ""
+                ).toLowerCase();
+
+
+            const estado =
+                (
+                    fila.dataset.estado ||
+                    ""
+                ).toUpperCase();
+
+
+            const coincideOC =
+                numero.includes(
+                    filtroOC
+                );
+
+
+            const coincideProveedor =
+                proveedor.includes(
+                    filtroProveedor
+                );
+
+
+            const coincideEstado =
+                filtroEstado === "" ||
+                estado === filtroEstado;
+
+
+            const mostrar =
+                coincideOC &&
+                coincideProveedor &&
+                coincideEstado;
+
+
+            fila.style.display =
+                mostrar
+                    ? ""
+                    : "none";
+
+
+            if (mostrar) {
+
+                resultados++;
+
+            }
+
+        });
+
+
+    // ========================================================
+    // MOBILE
+    // ========================================================
+
+    document
+        .querySelectorAll(
+            "#ordenesMobile > div"
+        )
+        .forEach(card => {
+
+            const numero =
+                (
+                    card.dataset.numero ||
+                    ""
+                ).toLowerCase();
+
+
+            const proveedor =
+                (
+                    card.dataset.proveedor ||
+                    ""
+                ).toLowerCase();
+
+
+            const estado =
+                (
+                    card.dataset.estado ||
+                    ""
+                ).toUpperCase();
+
+
+            const coincideOC =
+                numero.includes(
+                    filtroOC
+                );
+
+
+            const coincideProveedor =
+                proveedor.includes(
+                    filtroProveedor
+                );
+
+
+            const coincideEstado =
+                filtroEstado === "" ||
+                estado === filtroEstado;
+
+
+            const mostrar =
+                coincideOC &&
+                coincideProveedor &&
+                coincideEstado;
+
+
+            card.style.display =
+                mostrar
+                    ? ""
+                    : "none";
+
+        });
+
+
+    // ========================================================
+    // SIN RESULTADOS
+    // ========================================================
+
+    const sinResultados =
+        document.getElementById(
+            "sinResultadosOC"
+        );
+
+
+    if (resultados === 0) {
+
+        sinResultados
+            .classList
+            .remove("hidden");
+
+    } else {
+
+        sinResultados
+            .classList
+            .add("hidden");
+
+    }
+
+}
+
+
+// ============================================================
+// LIMPIAR FILTROS
+// ============================================================
+
+function limpiarFiltrosOC() {
+
+    document
+        .getElementById("filtroOC")
+        .value = "";
+
+
+    document
+        .getElementById("filtroProveedor")
+        .value = "";
+
+
+    document
+        .getElementById("filtroEstado")
+        .value = "";
+
+
+    filtrarOrdenesCompra();
+
+}
+
+
+// ============================================================
+// EVENTOS
+// ============================================================
+
+document
+    .getElementById("filtroOC")
+    .addEventListener(
+        "input",
+        filtrarOrdenesCompra
+    );
+
+
+document
+    .getElementById("filtroProveedor")
+    .addEventListener(
+        "input",
+        filtrarOrdenesCompra
+    );
+
+
+document
+    .getElementById("filtroEstado")
+    .addEventListener(
+        "change",
+        filtrarOrdenesCompra
+    );
+
+
+</script>
+
+
+{{end}}

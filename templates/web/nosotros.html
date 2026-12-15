@@ -1,0 +1,456 @@
+{{define "content"}}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Montserrat,system-ui,sans-serif;
+background:#f3f5f7;
+color:#0f172a;
+}
+
+main{
+margin-top:110px;
+}
+
+/* =========================
+SECCIONES
+========================= */
+
+.section{
+padding:65px 0;
+}
+
+.container{
+width:min(1150px,92%);
+margin:auto;
+}
+
+.section-title{
+margin:0 0 12px;
+font-size:30px;
+font-weight:900;
+letter-spacing:-0.5px;
+}
+
+.section-desc{
+margin:0 0 24px;
+color:#475569;
+font-weight:600;
+line-height:1.8;
+font-size:15px;
+}
+
+/* =========================
+GRID
+========================= */
+
+.grid-2{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+}
+
+/* =========================
+CARDS
+========================= */
+
+.card{
+background:#fff;
+border-radius:24px;
+padding:26px;
+box-shadow:0 12px 35px rgba(15,23,42,.05);
+border:1px solid #edf2f7;
+transition:.2s;
+}
+
+.card:hover{
+transform:translateY(-2px);
+}
+
+.card h3{
+margin:0 0 12px;
+font-size:20px;
+font-weight:800;
+}
+
+.card p{
+margin:0;
+color:#475569;
+font-weight:600;
+font-size:14px;
+line-height:1.8;
+}
+
+/* =========================
+VALORES
+========================= */
+
+.services{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:16px;
+margin-top:18px;
+}
+
+.service{
+background:#fff;
+border-radius:24px;
+padding:22px;
+box-shadow:0 12px 35px rgba(15,23,42,.05);
+border:1px solid #edf2f7;
+transition:.2s;
+}
+
+.service:hover{
+transform:translateY(-2px);
+}
+
+.icon{
+width:56px;
+height:56px;
+border-radius:18px;
+background:rgba(22,163,74,.10);
+display:grid;
+place-items:center;
+font-size:24px;
+margin-bottom:14px;
+}
+
+.service h4{
+margin:0 0 10px;
+font-size:17px;
+font-weight:800;
+}
+
+.service p{
+margin:0;
+color:#475569;
+font-weight:600;
+font-size:14px;
+line-height:1.7;
+}
+
+/* =========================
+LICENCIA
+========================= */
+
+.licencia-img{
+width:100%;
+display:block;
+border-radius:18px;
+margin-top:14px;
+border:1px solid #e2e8f0;
+}
+
+.licencia-caption{
+display:block;
+margin-top:12px;
+font-size:13px;
+font-weight:600;
+color:#64748b;
+line-height:1.6;
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media(max-width:1024px){
+
+.services{
+grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:768px){
+
+main{
+margin-top:70px;
+}
+
+.section{
+padding:45px 0;
+}
+
+.section-title{
+font-size:24px;
+}
+
+.section-desc{
+font-size:14px;
+}
+
+.grid-2{
+grid-template-columns:1fr;
+}
+
+.services{
+grid-template-columns:1fr;
+}
+
+.card,
+.service{
+padding:22px;
+}
+
+}
+
+@media(max-width:480px){
+
+.container{
+width:94%;
+}
+
+.section-title{
+font-size:22px;
+}
+
+}
+
+</style>
+
+<main>
+
+<!-- =========================
+NOSOTROS
+========================= -->
+
+<section class="section">
+
+<div class="container">
+
+<h2 class="section-title">
+{{.NosotrosTitulo}}
+</h2>
+
+<p class="section-desc">
+{{.NosotrosDescripcion}}
+</p>
+
+<div class="grid-2">
+
+<div class="card">
+
+<h3>
+{{.QuienesSomosTitulo}}
+</h3>
+
+<p>
+{{.QuienesSomos}}
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+{{.QueHacemosTitulo}}
+</h3>
+
+<p>
+{{.QueHacemos}}
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- =========================
+MISION Y VISION
+========================= -->
+
+<section class="section">
+
+<div class="container">
+
+<h2 class="section-title">
+{{.MisionVisionTitulo}}
+</h2>
+
+<p class="section-desc">
+{{.MisionVisionDescripcion}}
+</p>
+
+<div class="grid-2">
+
+<div class="card">
+
+<h3>
+🎯 {{.MisionTitulo}}
+</h3>
+
+<p>
+{{.Mision}}
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+🚀 {{.VisionTitulo}}
+</h3>
+
+<p>
+{{.Vision}}
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- =========================
+VALORES
+========================= -->
+
+<section class="section">
+
+<div class="container">
+
+<h2 class="section-title">
+{{.ValoresTitulo}}
+</h2>
+
+<div class="services">
+
+{{range .Valores}}
+
+<div class="service">
+
+<div class="icon">
+{{.Icono}}
+</div>
+
+<h4>
+{{.Titulo}}
+</h4>
+
+<p>
+{{.Descripcion}}
+</p>
+
+</div>
+
+{{end}}
+
+</div>
+
+</div>
+
+</section>
+
+<!-- =========================
+LICENCIA
+========================= -->
+
+<section class="section" id="licencia">
+
+<div class="container">
+
+<h2 class="section-title">
+{{.LicenciaTitulo}}
+</h2>
+
+<p class="section-desc">
+{{.LicenciaDescripcion}}
+</p>
+
+<div class="grid-2">
+
+<div class="card">
+
+<h3>
+🌿 {{.LicenciaCardTitulo}}
+</h3>
+
+<p>
+{{.LicenciaCardTexto}}
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+📄 {{.LicenciaImagenTitulo}}
+</h3>
+
+<img 
+src="{{.LicenciaImagen}}" 
+alt="Licencia Ambiental"
+class="licencia-img"
+>
+
+<span class="licencia-caption">
+{{.LicenciaImagenDescripcion}}
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+<script>
+
+function ajustarEspacio(){
+
+const header = document.querySelector("header");
+const main = document.querySelector("main");
+
+if(header && main){
+main.style.marginTop = header.offsetHeight + "px";
+}
+
+}
+
+window.addEventListener("load", ajustarEspacio);
+window.addEventListener("resize", ajustarEspacio);
+
+function actualizarTitulo(){
+
+const ruta = window.location.pathname.toLowerCase();
+
+let titulo = "ECOPLANET";
+
+if(ruta.includes("inicio")){
+titulo = "INICIO";
+}
+else if(ruta.includes("contacto")){
+titulo = "CONTACTO";
+}
+else if(ruta.includes("nosotros")){
+titulo = "NOSOTROS";
+}
+else if(ruta.includes("servicios")){
+titulo = "SERVICIOS";
+}
+else if(ruta.includes("empresas")){
+titulo = "PORTAL";
+}
+
+document.title = titulo + " | ECOPLANET";
+
+}
+
+actualizarTitulo();
+
+</script>
+
+{{end}}

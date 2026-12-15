@@ -1,0 +1,64 @@
+{{define "menu_empresas"}}
+
+<aside id="sidebar"
+class="fixed top-0 left-0 w-72 h-full transform -translate-x-full transition duration-300 z-[60]">
+
+<div class="panel h-full flex flex-col p-0">
+
+  <!-- HEADER -->
+  <div class="px-5 py-4 border-b border-slate-200">
+
+    <div class="flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl bg-green-100 flex items-center justify-center">
+        <i data-lucide="recycle" class="text-green-600"></i>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold text-slate-800">Ecoplanet</h2>
+        <p class="text-xs text-slate-500">Portal Empresas</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NAVEGACIÓN -->
+  <nav class="flex-1 px-4 py-4 space-y-2">
+
+    <!-- INICIO -->
+    <a href="/empresa/home"
+      class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-medium hover:bg-slate-200 transition">
+
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span>Inicio</span>
+
+    </a>
+
+    <!-- SEPARADOR -->
+    <p class="text-xs text-slate-400 px-2 pt-4">GESTIÓN</p>
+
+    <!-- CERTIFICADOS -->
+    <a href="/empresa/certificados"
+      class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition">
+
+      <div class="w-9 h-9 flex items-center justify-center rounded-lg bg-green-50">
+        <i data-lucide="file-text" class="w-5 h-5 text-green-600"></i>
+      </div>
+
+      <span class="font-medium">Certificados</span>
+
+    </a>
+
+
+  </nav>
+
+  <!-- FOOTER -->
+  <div class="px-4 py-4 border-t border-slate-200">
+
+
+  </div>
+
+</div>
+
+</aside>
+
+{{end}}

@@ -1,0 +1,467 @@
+{{define "content"}}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family: Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+background:#f3f5f7;
+color:#0f172a;
+padding-top:90px;
+}
+
+section{
+padding:70px 0;
+}
+
+.container{
+width:min(1150px,92%);
+margin:auto;
+}
+
+.section-title{
+font-size:32px;
+font-weight:900;
+margin-bottom:8px;
+}
+
+.section-desc{
+color:#64748b;
+margin-bottom:35px;
+font-size:15px;
+}
+
+.contact{
+display:grid;
+grid-template-columns: 1.3fr .9fr;
+gap:35px;
+align-items:start;
+}
+
+/* ALERTA */
+.alert{
+padding:14px;
+border-radius:12px;
+margin-bottom:15px;
+font-weight:600;
+animation:fadeIn .3s ease;
+}
+
+.alert-success{
+background:#dcfce7;
+color:#166534;
+border:1px solid #bbf7d0;
+}
+
+.alert-danger{
+background:#fee2e2;
+color:#991b1b;
+border:1px solid #fecaca;
+}
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(-5px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+/* CARD */
+.card{
+background:white;
+padding:40px;
+border-radius:20px;
+box-shadow:0 20px 45px rgba(0,0,0,.06);
+}
+
+.card h3{
+margin-bottom:20px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+.form-group label{
+display:block;
+font-size:14px;
+font-weight:600;
+margin-bottom:6px;
+}
+
+.form-group input,
+.form-group textarea{
+width:100%;
+padding:13px;
+border-radius:12px;
+border:1px solid #e2e8f0;
+background:#f8fafc;
+font-size:14px;
+transition:.2s;
+box-sizing:border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus{
+outline:none;
+border-color:#16a34a;
+background:white;
+box-shadow:0 0 0 3px rgba(22,163,74,.15);
+}
+
+.btn-submit{
+background:#16a34a;
+color:white;
+border:none;
+padding:14px;
+border-radius:12px;
+font-weight:700;
+cursor:pointer;
+width:100%;
+transition:.2s;
+font-size:15px;
+}
+
+.btn-submit:hover{
+background:#15803d;
+}
+
+.btn-submit:disabled{
+background:#94a3b8;
+cursor:not-allowed;
+opacity:.7;
+}
+
+.contact-info{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.contact-item{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,.05);
+display:flex;
+gap:12px;
+align-items:flex-start;
+}
+
+.dot2{
+width:12px;
+height:12px;
+border-radius:50%;
+background:#16a34a;
+margin-top:6px;
+}
+
+.social{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+
+.social h4{
+margin-bottom:15px;
+}
+
+.social-icons{
+display:flex;
+gap:15px;
+}
+
+.social-icons a{
+width:45px;
+height:45px;
+border-radius:12px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:#f1f5f9;
+transition:.2s;
+font-size:18px;
+text-decoration:none;
+color:#0f172a;
+}
+
+.social-icons a:hover{
+background:#16a34a;
+color:white;
+transform:translateY(-2px);
+}
+
+.map-full{
+margin-top:40px;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 20px 45px rgba(0,0,0,.06);
+}
+
+.map-full iframe{
+width:100%;
+height:420px;
+border:0;
+}
+
+@media(max-width:900px){
+.contact{
+grid-template-columns:1fr;
+}
+}
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<section>
+
+<div class="container">
+
+<h2 class="section-title">Contáctanos</h2>
+
+<p class="section-desc">
+¿Quieres cotizar o deseas trabajar con nosotros? Escríbenos y con gusto te atendemos.
+</p>
+
+<div class="contact">
+
+<div class="card">
+
+<h3>Envíanos un mensaje</h3>
+
+<!-- MENSAJE ENVIANDO -->
+<div id="mensajeEnviado" class="alert alert-success" style="display:none;">
+✅ Enviando mensaje...
+</div>
+
+<!-- MENSAJES FLASH -->
+{{if .Flash}}
+    {{range .Flash}}
+
+        {{if eq .Tipo "success"}}
+        <div class="alert alert-success">
+            ✅ {{.Mensaje}}
+        </div>
+        {{end}}
+
+        {{if eq .Tipo "danger"}}
+        <div class="alert alert-danger">
+            ❌ {{.Mensaje}}
+        </div>
+        {{end}}
+
+    {{end}}
+{{end}}
+
+<form 
+action="/Ecoplanet/Contacto/Guardar" 
+method="POST" 
+autocomplete="off"
+id="formContacto">
+
+<div class="form-group">
+<label>Nombre</label>
+<input 
+type="text" 
+name="nombre" 
+autocomplete="new-password"
+required>
+</div>
+
+<div class="form-group">
+<label>Teléfono</label>
+<input 
+type="text" 
+name="telefono" 
+autocomplete="new-password"
+required>
+</div>
+
+<div class="form-group">
+<label>Correo</label>
+<input 
+type="email" 
+name="correo" 
+autocomplete="new-password">
+</div>
+
+<div class="form-group">
+<label>Mensaje</label>
+<textarea 
+name="mensaje" 
+rows="4" 
+autocomplete="new-password"
+required></textarea>
+</div>
+
+<div 
+class="g-recaptcha" 
+data-sitekey="6LdX1OgsAAAAAA2-HDLEspCnLjxF1iyGhZnTeYhY"
+data-callback="habilitarBoton"
+data-expired-callback="deshabilitarBoton">
+</div>
+
+<br>
+
+<button 
+class="btn-submit" 
+type="submit" 
+id="btnEnviar" 
+disabled>
+Enviar mensaje
+</button>
+
+</form>
+
+</div>
+
+<div class="contact-info">
+
+<div class="contact-item">
+<div class="dot2"></div>
+<div>
+<b>Teléfono / WhatsApp</b><br>
+<span>+502 3159-0311</span>
+</div>
+</div>
+
+<div class="contact-item">
+<div class="dot2"></div>
+<div>
+<b>Correo</b><br>
+<span>operacionesecoplanet@grupo-sitsa.com</span>
+</div>
+</div>
+
+<div class="contact-item">
+<div class="dot2"></div>
+<div>
+<b>Ubicación</b><br>
+<span>15 AV. 50-23 Zona 12 Guatemala</span>
+</div>
+</div>
+
+<div class="contact-item">
+<div class="dot2"></div>
+<div>
+<b>Horario</b><br>
+<span>Lunes a Viernes: 7:00 AM – 5:00 PM</span><br>
+<span>Sábado: 7:00 AM – 12:00 PM</span>
+</div>
+</div>
+
+<div class="social">
+
+<h4>Síguenos</h4>
+
+<div class="social-icons">
+
+<a href="https://www.facebook.com/grupositsagt" target="_blank" rel="noopener noreferrer" title="Facebook">
+<i class="fab fa-facebook-f"></i>
+</a>
+
+<a href="https://www.instagram.com/grupo.sitsa?igsh=bWl3c3ZlbWtnMjF3"
+target="_blank"
+rel="noopener noreferrer"
+title="Instagram">
+<i class="fab fa-instagram"></i>
+</a>
+
+<a href="https://www.tiktok.com/@grupo_sitsa?_r=1&_t=ZS-95Hj7Duur7Y"
+target="_blank"
+rel="noopener noreferrer"
+title="TikTok">
+<i class="fab fa-tiktok"></i>
+</a>
+
+<a href="https://wa.me/50231590311"
+target="_blank"
+rel="noopener noreferrer"
+title="WhatsApp">
+<i class="fab fa-whatsapp"></i>
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="map-full">
+<iframe
+src="https://www.google.com/maps?q=15%20AV.%2050-23%20Zona%2012%20Guatemala&output=embed"
+loading="lazy">
+</iframe>
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+function actualizarTitulo() {
+
+const ruta = window.location.pathname.toLowerCase();
+
+let titulo = "ECOPLANET";
+
+if (ruta.includes("inicio")) {
+titulo = "INICIO";
+} else if (ruta.includes("contacto")) {
+titulo = "CONTÁCTANOS";
+} else if (ruta.includes("nosotros")) {
+titulo = "NOSOTROS";
+} else if (ruta.includes("servicios")) {
+titulo = "SERVICIOS";
+} else if (ruta.includes("empresas")) {
+titulo = "PORTAL";
+}
+
+document.title = titulo + " | ECOPLANET";
+}
+
+actualizarTitulo();
+
+function habilitarBoton() {
+document.getElementById("btnEnviar").disabled = false;
+}
+
+function deshabilitarBoton() {
+document.getElementById("btnEnviar").disabled = true;
+}
+
+const formulario = document.getElementById("formContacto");
+
+if(formulario){
+
+formulario.addEventListener("submit", function(e) {
+
+e.preventDefault();
+
+document.getElementById("mensajeEnviado").style.display = "block";
+
+document.getElementById("btnEnviar").innerText = "Enviando...";
+document.getElementById("btnEnviar").disabled = true;
+
+setTimeout(() => {
+    formulario.submit();
+}, 1800);
+
+});
+
+}
+
+</script>
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+{{end}}

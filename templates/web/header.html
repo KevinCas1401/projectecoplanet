@@ -1,0 +1,166 @@
+{{define "header"}}
+
+<style>
+header{
+  position: fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:100;
+  background: linear-gradient(90deg, rgba(11,122,59,.92), rgba(10,95,49,.92));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,.18);
+}
+
+.container{
+  width: min(1150px, 92%);
+  margin: auto;
+}
+
+.nav{
+  display:grid;
+  grid-template-columns: auto 1fr;
+  align-items:center;
+  padding: 14px 0;
+  gap:18px;
+}
+
+.nav-brand{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  color:#fff;
+}
+
+.nav-logos{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:8px 10px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.95);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 10px 25px rgba(0,0,0,.18);
+}
+
+.nav-img{
+  height: 34px;
+}
+
+.nav-text h1{
+  margin:0;
+  font-size:16px;
+  font-weight:900;
+  color:#fff;
+}
+
+.nav-text small{
+  font-size:13px;
+  font-weight:800;
+  color: rgba(255,255,255,.92);
+}
+
+nav{
+  display:flex;
+  gap:16px;
+  justify-content:flex-end;
+}
+
+nav a{
+  color: rgba(255,255,255,.92);
+  font-weight:800;
+  font-size:13px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+nav a:hover{
+  background: rgba(255,255,255,.14);
+}
+
+/* ---------- RESPONSIVE TABLET ---------- */
+@media (max-width:1024px){
+
+.nav{
+  grid-template-columns:1fr;
+}
+
+nav{
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+}
+
+/* ---------- RESPONSIVE MOVIL ---------- */
+@media (max-width:600px){
+
+.nav{
+  grid-template-columns:1fr;
+  gap:10px;
+}
+
+.nav-brand{
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+
+.nav-logos{
+  justify-content:center;
+}
+
+.nav-img{
+  height:28px;
+}
+
+.nav-text h1{
+  font-size:18px;
+}
+
+.nav-text small{
+  font-size:14px;
+}
+
+nav{
+  width:100%;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+nav a{
+  font-size:12px;
+  padding:8px 10px;
+}
+
+}
+</style>
+
+<header>
+  <div class="container nav">
+
+    <div class="nav-brand">
+      <div class="nav-logos">
+        <img src="/public/img/logoecoplanet.png" class="nav-img">
+      </div>
+
+      <div class="nav-text">
+        <h1>Recicladora Ecoplanet de Guatemala</h1>
+
+      </div>
+    </div>
+
+    <nav>
+      <a href="/Inicio">Inicio</a>
+      <a href="/nosotros">Nosotros</a>
+      <a href="/servicios">Servicios</a>
+      <a href="/capacitaciones">Capacitaciones</a>
+      <a href="/contacto">Contáctanos</a>
+    </nav>
+
+  </div>
+</header>
+
+{{end}}

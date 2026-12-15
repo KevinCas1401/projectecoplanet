@@ -1,0 +1,457 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Portal Empresas | Ecoplanet</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+body{
+min-height:100vh;
+background:linear-gradient(135deg,#f1f5f9,#e2e8f0);
+font-family:'Poppins',sans-serif;
+overflow-x:hidden;
+position:relative;
+}
+
+/* 🔥 fondo reciclaje */
+body::before{
+content:
+"♻ 🧴 🗑 ☣ 📄 🌱    ♻ 🧴 🗑 ☣ 📄 🌱\A"
+"🧴 📄 ♻ 🌱 ☣ 🗑    🧴 📄 ♻ 🌱 ☣ 🗑\A"
+"🌱 ♻ 🗑 📄 🧴 ☣    🌱 ♻ 🗑 📄 🧴 ☣";
+white-space:pre;
+position:fixed;
+top:-50px;
+left:-50px;
+width:200%;
+height:200%;
+font-size:90px;
+color:rgba(34,197,94,0.06);
+transform:rotate(-12deg);
+z-index:0;
+pointer-events:none;
+}
+
+.panel{
+background:rgba(255,255,255,0.9);
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,0.08);
+backdrop-filter:blur(6px);
+position:relative;
+z-index:2;
+}
+
+</style>
+
+</head>
+
+<body class="flex flex-col">
+
+{{template "menu_empresas" .}}
+
+<div id="overlay" class="fixed inset-0 bg-black/20 hidden z-40" onclick="toggleSidebar()"></div>
+
+<!-- HEADER -->
+<header class="px-4 sm:px-6 pt-4 relative z-50">
+<div class="max-w-6xl mx-auto">
+<div class="panel p-3 sm:p-4">
+
+<div class="flex items-center justify-between">
+
+<div class="flex items-center gap-3">
+
+<button onclick="toggleSidebar()" class="p-2 bg-slate-100 rounded">
+<i data-lucide="menu"></i>
+</button>
+
+<div>
+<h1 class="text-lg font-bold text-slate-800">
+Recicladora Ecoplanet Guatemala
+</h1>
+<p class="text-xs text-slate-500">Portal Empresas</p>
+</div>
+
+</div>
+
+<div class="relative">
+
+<button onclick="toggleUserMenu()"
+class="flex items-center gap-2 bg-slate-100 px-3 py-2 rounded-lg hover:bg-slate-200 transition">
+
+<i data-lucide="user"></i>
+<span class="font-medium">{{.nombre}}</span>
+<i data-lucide="chevron-down" class="w-4 h-4"></i>
+
+</button>
+
+<!-- DROPDOWN -->
+<div id="userMenu"
+class="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg hidden overflow-hidden">
+
+<!-- CAMBIAR PASSWORD -->
+<button onclick="abrirModalPassword()"
+class="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">
+
+<i data-lucide="key" class="w-4 h-4"></i>
+Cambiar contraseña
+
+</button>
+
+<!-- SEPARADOR -->
+<div class="border-t border-slate-100"></div>
+
+<!-- LOGOUT -->
+<button onclick="cerrarSesionEmpresa()"
+class="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-red-50">
+
+<i data-lucide="log-out" class="w-4 h-4"></i>
+Cerrar sesión
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+</header>
+
+
+<!-- MODAL CAMBIAR CONTRASEÑA -->
+<div id="modalPassword"
+class="fixed inset-0 hidden z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 text-white">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center">
+                    <i data-lucide="key-round" class="w-7 h-7"></i>
+                </div>
+
+                <div>
+                    <h2 class="text-xl font-bold">
+                        Cambiar contraseña
+                    </h2>
+
+                    <p class="text-blue-100 text-sm">
+                        Actualice la contraseña de acceso.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 space-y-5">
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Contraseña actual
+                </label>
+
+                <input
+                id="passwordActual"
+                type="password"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                placeholder="Ingrese la contraseña actual">
+
+            </div>
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Nueva contraseña
+                </label>
+
+                <input
+                id="passwordNueva"
+                type="password"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                placeholder="Ingrese la nueva contraseña">
+
+            </div>
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Confirmar contraseña
+                </label>
+
+                <input
+                id="passwordConfirmar"
+                type="password"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+                placeholder="Repita la nueva contraseña">
+
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="border-t bg-slate-50 px-6 py-4 flex justify-end gap-3">
+
+            <button
+            onclick="cerrarModalPassword()"
+            class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100">
+
+                Cancelar
+
+            </button>
+
+            <button
+            onclick="guardarPasswordEmpresa()"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2">
+
+                <i data-lucide="save" class="w-4 h-4"></i>
+
+                Guardar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{{template "content" .}}
+
+<script>
+lucide.createIcons();
+
+
+
+function toggleUserMenu(){
+const menu = document.getElementById("userMenu");
+menu.classList.toggle("hidden");
+}
+
+// cerrar al hacer click fuera
+document.addEventListener("click", function(e){
+const btn = document.querySelector('[onclick="toggleUserMenu()"]');
+const menu = document.getElementById("userMenu");
+
+if(!btn.contains(e.target) && !menu.contains(e.target)){
+menu.classList.add("hidden");
+}
+});
+
+// 🔒 modal (opcional)
+function abrirModalPassword(){
+
+    document.getElementById("userMenu").classList.add("hidden");
+
+    document.getElementById("passwordActual").value="";
+    document.getElementById("passwordNueva").value="";
+    document.getElementById("passwordConfirmar").value="";
+
+    document.getElementById("modalPassword").classList.remove("hidden");
+
+    lucide.createIcons();
+
+    setTimeout(()=>{
+        document.getElementById("passwordActual").focus();
+    },100);
+
+}
+
+document.addEventListener("keydown",function(e){
+
+    const modal=document.getElementById("modalPassword");
+
+    if(modal.classList.contains("hidden")) return;
+
+    if(e.key==="Enter"){
+        guardarPasswordEmpresa();
+    }
+
+});
+
+document.addEventListener("keydown",function(e){
+
+    if(e.key==="Escape"){
+        cerrarModalPassword();
+    }
+
+});
+
+function cerrarModalPassword(){
+
+    document.getElementById("modalPassword").classList.add("hidden");
+
+}
+
+function guardarPasswordEmpresa(){
+
+    const actual=document.getElementById("passwordActual").value.trim();
+    const nueva=document.getElementById("passwordNueva").value.trim();
+    const confirmar=document.getElementById("passwordConfirmar").value.trim();
+
+    if(actual=="" || nueva=="" || confirmar==""){
+       mostrarToast("Complete todos los campos.");
+        return;
+    }
+
+    const datos=new FormData();
+
+    datos.append("actual",actual);
+    datos.append("nueva",nueva);
+    datos.append("confirmar",confirmar);
+
+    fetch("/empresa/cambiarPassword",{
+        method:"POST",
+        body:datos
+    })
+    .then(r=>r.json())
+    .then(resp=>{
+
+        if(resp.ok){
+
+            // Cerrar las demás pestañas
+            localStorage.setItem("logout_empresa", Date.now());
+
+            // Redirigir directamente al logout
+            window.location.href="/logoutEmpresa";
+
+            return;
+        }
+
+        // Solo mostrar errores
+        mostrarToast(resp.mensaje);
+
+    })
+    .catch(()=>{
+        mostrarToast("Error del servidor.");
+    });
+
+}
+
+
+function toggleSidebar(){
+document.getElementById("sidebar").classList.toggle("-translate-x-full");
+document.getElementById("overlay").classList.toggle("hidden");
+}
+
+
+// 🔥 detectar logout en otras pestañas
+window.addEventListener("storage", function(event){
+    if(event.key === "logout_empresa"){
+        window.location.href = "/Ecoplanet/Empresas";
+    }
+});
+
+// 🔥 función global de logout
+function cerrarSesionEmpresa(){
+    // dispara evento en todas las pestañas
+    localStorage.setItem("logout_empresa", Date.now());
+
+    // redirige en esta pestaña
+    window.location.href = "/logoutEmpresa";
+}
+</script>
+
+<script>
+
+// 🔥 detectar actividad real
+let ultimaActividad = Date.now();
+
+// eventos que cuentan como actividad
+["mousemove", "keydown", "click", "scroll"].forEach(evento => {
+    document.addEventListener(evento, () => {
+        ultimaActividad = Date.now();
+    });
+});
+
+// 🔥 enviar ping SOLO si hay actividad reciente
+setInterval(() => {
+
+    const ahora = Date.now();
+
+    // si hubo actividad en últimos 60 segundos
+    if (ahora - ultimaActividad < 60000) {
+
+        fetch("/empresa/ping", {
+            method: "GET",
+            credentials: "same-origin"
+        })
+        .catch(() => {
+            console.log("Ping error");
+        });
+
+    }
+
+}, 60000); // cada 1 minuto
+
+function mostrarToast(mensaje,tipo="error"){
+
+    const toast=document.getElementById("toast");
+    const box=document.getElementById("toastBox");
+    const texto=document.getElementById("toastTexto");
+    const icon=document.getElementById("toastIcon");
+
+    texto.innerHTML=mensaje;
+
+    if(tipo==="error"){
+
+        box.className="min-w-[340px] rounded-xl shadow-2xl px-5 py-4 flex items-center gap-3 bg-red-600 text-white";
+
+        icon.setAttribute("data-lucide","circle-x");
+
+    }else{
+
+        box.className="min-w-[340px] rounded-xl shadow-2xl px-5 py-4 flex items-center gap-3 bg-green-600 text-white";
+
+        icon.setAttribute("data-lucide","circle-check");
+
+    }
+
+    lucide.createIcons();
+
+    toast.classList.remove("translate-x-[120%]");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer=setTimeout(()=>{
+
+        toast.classList.add("translate-x-[120%]");
+
+    },3500);
+
+}
+
+
+</script>
+
+<div id="toast"
+class="fixed top-6 right-6 translate-x-[120%] transition-all duration-300 z-[99999]">
+
+    <div id="toastBox"
+    class="min-w-[340px] rounded-xl shadow-2xl px-5 py-4 flex items-center gap-3 bg-red-600 text-white">
+
+        <i id="toastIcon" data-lucide="circle-x"></i>
+
+        <span id="toastTexto"></span>
+
+    </div>
+
+</div>
+</body>
+</html>
+{{end}} 

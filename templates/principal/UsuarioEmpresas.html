@@ -1,0 +1,283 @@
+{{define "content"}}
+
+<main class="flex-1 px-4 sm:px-6 py-6">
+
+<div class="max-w-7xl mx-auto">
+
+<div class="panel p-4 sm:p-6">
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+<h2 class="text-xl sm:text-2xl font-bold text-slate-800">Usuarios Empresas</h2>
+
+<div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+
+<input
+type="text"
+id="buscarUsuario"
+placeholder="Buscar usuario empresa..."
+class="w-full sm:w-64 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+onkeyup="filtrarUsuarios()"
+
+>
+
+<button onclick="abrirModalUsuario()"
+class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap">
+
+* Nuevo Usuario
+
+  </button>
+
+</div>
+
+</div>
+
+<div class="overflow-x-auto">
+<table class="min-w-full text-sm border border-slate-200 rounded-lg">
+<thead class="bg-slate-100">
+<tr>
+<th class="p-3 text-left">ID</th>
+<th class="p-3 text-left">Correo</th>
+<th class="p-3 text-left">Nombre</th>
+<th class="p-3 text-left">DPI</th>
+<th class="p-3 text-left">Estado</th>
+<th class="p-3 text-center">Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaBody"></tbody>
+
+</table>
+</div>
+
+</div>
+</div>
+
+</main>
+
+<!-- MODAL CREAR -->
+
+<div id="modalUsuario" class="fixed inset-0 bg-black/40 hidden z-50 flex items-center justify-center p-3">
+<div class="panel w-full max-w-lg p-6">
+
+<h2 class="text-lg font-bold mb-4">Crear Usuario Empresa</h2>
+
+<form method="POST" action="/empresa/usuarios/crear" class="space-y-4">
+<input type="email" name="correo" placeholder="Correo" required class="input">
+<input type="text" name="nombre" placeholder="Nombre" required class="input">
+<input type="text" name="dpi" placeholder="DPI" class="input">
+<input type="password" name="password" placeholder="Contraseña" required class="input">
+
+<div class="flex justify-end gap-2">
+<button type="button" onclick="cerrarModalUsuario()" class="btn-gray">Cancelar</button>
+<button type="submit" class="btn-green">Guardar</button>
+</div>
+</form>
+
+</div>
+</div>
+
+<!-- MODAL PASSWORD -->
+
+<div id="modalPassword" class="fixed inset-0 bg-black/40 hidden z-50 flex items-center justify-center p-3">
+<div class="panel w-full max-w-md p-6">
+
+<h2 class="text-lg font-bold mb-4">Cambiar Contraseña</h2>
+
+<input type="password" id="newPassword" placeholder="Nueva contraseña" class="input">
+
+<div class="flex justify-end gap-2 mt-4">
+<button onclick="cerrarModalPassword()" class="btn-gray">Cancelar</button>
+<button onclick="guardarPassword()" class="btn-green">Guardar</button>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL EDITAR -->
+
+<div id="modalEditar" class="fixed inset-0 bg-black/40 hidden z-50 flex items-center justify-center p-3">
+<div class="panel w-full max-w-md p-6">
+
+<h2 class="text-lg font-bold mb-4">Editar Usuario</h2>
+
+<input type="email" id="editCorreo" placeholder="Correo" class="input">
+<input type="text" id="editNombre" placeholder="Nombre" class="input mt-2">
+<input type="text" id="editDpi" placeholder="DPI" class="input mt-2">
+
+<div class="flex justify-end gap-2 mt-4">
+<button onclick="cerrarModalEditar()" class="btn-gray">Cancelar</button>
+<button onclick="guardarEdicion()" class="btn-green">Guardar</button>
+</div>
+
+</div>
+</div>
+
+<style>
+.input{
+width:100%;
+border:1px solid #e5e7eb;
+padding:10px;
+border-radius:8px;
+}
+.btn-green{background:#16a34a;color:white;padding:8px 16px;border-radius:8px;}
+.btn-gray{background:#e5e7eb;padding:8px 16px;border-radius:8px;}
+</style>
+
+<script>
+
+let usuarioActual = null;
+
+// 🔥 cargar tabla
+function cargarUsuarios(){
+fetch("/empresa/usuarios/listar")
+.then(res => res.json())
+.then(data => {
+
+let tabla = document.getElementById("tablaBody");
+tabla.innerHTML = "";
+
+data.forEach(u => {
+
+let estadoHTML = u.estado === "ACTIVO"
+? `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Activo</span>`
+: `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">Inactivo</span>`;
+
+tabla.insertAdjacentHTML("beforeend", `
+<tr class="border-t hover:bg-slate-50">
+
+<td class="p-3">${u.id}</td>
+<td class="p-3">${u.correo}</td>
+<td class="p-3">${u.nombre}</td>
+<td class="p-3">${u.dpi || ""}</td>
+
+<td class="p-3">${estadoHTML}</td>
+
+<td class="p-3">
+<div class="flex gap-2 justify-center">
+
+<button onclick="abrirModalPassword(${u.id})" class="bg-blue-500 text-white p-2 rounded">
+<i data-lucide="key" class="w-4 h-4"></i>
+</button>
+
+<button onclick="abrirModalEditar(${u.id}, '${u.correo}', '${u.nombre}', '${u.dpi || ""}')" class="bg-yellow-500 text-white p-2 rounded">
+<i data-lucide="pencil" class="w-4 h-4"></i>
+</button>
+
+<button onclick="cambiarEstado(${u.id})" class="bg-gray-500 text-white p-2 rounded">
+<i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+</button>
+
+</div>
+</td>
+
+</tr>
+`);
+});
+
+lucide.createIcons();
+
+});
+}
+
+// 🔄 estado
+function cambiarEstado(id){
+fetch("/empresa/usuarios/estado",{
+method:"POST",
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+body:"id="+id
+})
+.then(()=>cargarUsuarios())
+}
+
+// 🔑 password
+function abrirModalPassword(id){
+usuarioActual = id;
+document.getElementById("modalPassword").classList.remove("hidden");
+}
+
+function cerrarModalPassword(){
+document.getElementById("modalPassword").classList.add("hidden");
+}
+
+function guardarPassword(){
+let pass = encodeURIComponent(document.getElementById("newPassword").value);
+
+fetch("/empresa/usuarios/password",{
+method:"POST",
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+body:`id=${usuarioActual}&password=${pass}`
+})
+.then(()=>{
+cerrarModalPassword();
+cargarUsuarios();
+});
+}
+
+// ✏️ editar
+function abrirModalEditar(id, correo, nombre, dpi){
+usuarioActual = id;
+document.getElementById("editCorreo").value = correo;
+document.getElementById("editNombre").value = nombre;
+document.getElementById("editDpi").value = dpi || "";
+
+document.getElementById("modalEditar").classList.remove("hidden");
+}
+
+function cerrarModalEditar(){
+document.getElementById("modalEditar").classList.add("hidden");
+}
+
+function guardarEdicion(){
+
+let correo = encodeURIComponent(document.getElementById("editCorreo").value);
+let nombre = encodeURIComponent(document.getElementById("editNombre").value);
+let dpi = encodeURIComponent(document.getElementById("editDpi").value);
+
+fetch("/empresa/usuarios/editar",{
+method:"POST",
+headers:{
+"Content-Type":"application/x-www-form-urlencoded"
+},
+body:`id=${usuarioActual}&correo=${correo}&nombre=${nombre}&dpi=${dpi}`
+})
+.then(res=>{
+if(!res.ok) throw new Error();
+})
+.then(()=>{
+cerrarModalEditar();
+cargarUsuarios();
+})
+.catch(()=>{
+alert("No se pudo editar el usuario");
+});
+
+}
+
+// modales crear
+function abrirModalUsuario(){
+document.getElementById("modalUsuario").classList.remove("hidden");
+}
+
+function cerrarModalUsuario(){
+document.getElementById("modalUsuario").classList.add("hidden");
+}
+
+// filtro
+function filtrarUsuarios(){
+let input = document.getElementById("buscarUsuario").value.toLowerCase();
+document.querySelectorAll("#tablaBody tr").forEach(fila=>{
+fila.style.display = fila.textContent.toLowerCase().includes(input) ? "" : "none";
+});
+}
+
+// init
+document.addEventListener("DOMContentLoaded", cargarUsuarios);
+
+</script>
+
+{{end}}

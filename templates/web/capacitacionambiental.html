@@ -1,0 +1,305 @@
+{{define "content"}}
+
+<main class="capacitaciones-main">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family: Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+background:#f3f5f7;
+color:#0f172a;
+}
+
+.capacitaciones-main{
+margin-top:120px;
+}
+
+section{
+padding:65px 0;
+}
+
+.container{
+width:min(1150px,92%);
+margin:auto;
+}
+
+/* encabezado */
+.hero{
+background:linear-gradient(135deg,#16a34a,#22c55e);
+color:white;
+padding:60px 0;
+border-radius:0 0 40px 40px;
+}
+
+.hero h1{
+margin:0 0 10px;
+font-size:34px;
+font-weight:900;
+}
+
+.hero p{
+margin:0;
+opacity:.95;
+font-weight:500;
+}
+
+/* cards */
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:18px;
+margin-top:30px;
+}
+
+.card{
+background:white;
+border-radius:20px;
+padding:22px;
+box-shadow:0 12px 30px rgba(2,6,23,.05);
+transition:.2s;
+}
+
+.card:hover{
+transform:translateY(-3px);
+}
+
+.icon{
+width:52px;
+height:52px;
+border-radius:16px;
+background:rgba(22,163,74,.10);
+display:grid;
+place-items:center;
+font-size:24px;
+margin-bottom:12px;
+}
+
+.card h3{
+margin:0 0 8px;
+font-size:16px;
+font-weight:800;
+}
+
+.card p{
+margin:0;
+color:#475569;
+font-size:14px;
+font-weight:500;
+}
+
+/* info */
+.info{
+background:white;
+border-radius:20px;
+padding:30px;
+box-shadow:0 12px 30px rgba(2,6,23,.05);
+margin-top:40px;
+}
+
+.info h2{
+margin-top:0;
+font-size:24px;
+}
+
+.btn{
+display:inline-block;
+margin-top:18px;
+background:#16a34a;
+color:white;
+padding:12px 22px;
+border-radius:12px;
+text-decoration:none;
+font-weight:700;
+}
+
+.btn:hover{
+background:#15803d;
+}
+
+/* galeria */
+.gallery{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+margin-top:20px;
+}
+
+.gallery img{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:18px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+transition:.25s;
+cursor:pointer;
+}
+
+.gallery img:hover{
+transform:scale(1.03);
+}
+
+/* responsive */
+@media(max-width:900px){
+.grid{
+grid-template-columns:repeat(2,1fr);
+}
+
+.gallery{
+grid-template-columns:repeat(2,1fr);
+}
+}
+
+@media(max-width:600px){
+
+.capacitaciones-main{
+margin-top:180px;
+}
+
+.grid{
+grid-template-columns:1fr;
+}
+
+.gallery{
+grid-template-columns:1fr;
+}
+
+.hero h1{
+font-size:26px;
+}
+
+}
+</style>
+
+
+<!-- HERO -->
+<section class="hero">
+<div class="container">
+<h1>Capacitaciones Ambientales</h1>
+<p>
+Programas de formación para empresas y organizaciones que desean mejorar
+su gestión ambiental y prácticas de reciclaje.
+</p>
+</div>
+</section>
+
+
+<!-- CONTENIDO -->
+<section>
+<div class="container">
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">♻️</div>
+<h3>Separación de residuos</h3>
+<p>Aprenda a clasificar correctamente papel, plástico, cartón, vidrio y más.</p>
+</div>
+
+<div class="card">
+<div class="icon">🏢</div>
+<h3>Capacitación empresarial</h3>
+<p>Entrenamiento para colaboradores sobre gestión adecuada de residuos.</p>
+</div>
+
+<div class="card">
+<div class="icon">🌱</div>
+<h3>Cultura ambiental</h3>
+<p>Fomentamos hábitos sostenibles dentro de la organización.</p>
+</div>
+
+<div class="card">
+<div class="icon">📊</div>
+<h3>Programas personalizados</h3>
+<p>Adaptamos la capacitación según su empresa o industria.</p>
+</div>
+
+<div class="card">
+<div class="icon">👨‍🏫</div>
+<h3>Modalidad presencial</h3>
+<p>Capacitaciones directamente en sus instalaciones.</p>
+</div>
+
+<div class="card">
+<div class="icon">📄</div>
+<h3>Constancia de participación</h3>
+<p>Entrega de constancias para empresas y colaboradores.</p>
+</div>
+
+</div>
+
+
+<div class="info">
+<h2>¿Por qué realizar una capacitación ambiental?</h2>
+
+<p>
+Las capacitaciones ambientales permiten mejorar la gestión de residuos,
+cumplir con políticas internas, reducir costos y fortalecer la imagen
+sostenible de su empresa.
+</p>
+
+<a href="/contacto" class="btn">Solicitar capacitación</a>
+
+</div>
+
+</div>
+</section>
+
+
+<section>
+<div class="container">
+
+<h2 style="font-size:26px;font-weight:900;margin-bottom:10px;">
+Fotos de Capacitaciones
+</h2>
+
+<p style="color:#475569;margin-bottom:25px;">
+Algunas imágenes de nuestras capacitaciones ambientales y actividades educativas.
+</p>
+
+{{range .Capacitaciones}}
+
+<div class="info">
+
+    <h3 style="font-size:24px;font-weight:800;">
+        {{.Titulo}}
+    </h3>
+
+    <p style="color:#475569;">
+        {{.Descripcion}}
+    </p>
+
+    <div class="gallery">
+
+        {{range .Fotos}}
+
+        <img src="{{.RutaImagen}}" alt="Capacitación">
+
+        {{end}}
+
+    </div>
+
+</div>
+
+{{end}}
+
+</div>
+</section>
+
+</main>
+
+<script>
+function ajustarEspacio(){
+  const header = document.querySelector("header");
+  const main = document.querySelector("main");
+  if(header && main){
+    main.style.marginTop = header.offsetHeight + "px";
+  }
+}
+
+window.addEventListener("load", ajustarEspacio);
+window.addEventListener("resize", ajustarEspacio);
+</script>
+
+{{end}}

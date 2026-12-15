@@ -1,0 +1,693 @@
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+
+<div class="w-full">
+
+<div class="panel p-4 md:p-6">
+
+<!-- HEADER -->
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+    <h2 class="text-xl md:text-2xl font-bold">Certificados</h2>
+
+    <button onclick="abrirModalCertificado()"
+    class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-md transition w-full md:w-auto">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        Nuevo Certificado
+    </button>
+</div>
+
+<!-- FILTROS -->
+
+<div class="flex flex-col md:flex-row flex-wrap gap-3 mb-4">
+
+    <input type="date" id="filtroInicio"
+        class="border p-2 rounded-lg w-full md:w-auto">
+
+    <input type="date" id="filtroFin"
+        class="border p-2 rounded-lg w-full md:w-auto">
+
+    <button onclick="filtrarCertificados()"
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+        Filtrar
+    </button>
+
+    <!-- PROVEEDOR -->
+    <input type="text" id="filtroProveedor"
+placeholder="Buscar proveedor..."
+oninput="filtrarFrontend()"
+class="border p-2 rounded-lg w-full md:w-auto">
+
+    <!-- SUCURSAL -->
+   <input type="text" id="filtroSucursal"
+placeholder="Buscar sucursal..."
+oninput="filtrarFrontend()"
+class="border p-2 rounded-lg w-full md:w-auto">
+
+    <button onclick="limpiarFiltro()"
+        class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+        Limpiar
+    </button>
+
+</div>
+
+<!-- TABLA DESKTOP -->
+<div class="hidden md:block overflow-x-auto">
+
+<table class="w-full text-sm border">
+
+<thead class="bg-gray-100">
+<tr>
+<th class="p-2">Proveedor</th>
+<th class="p-2">Sucursal</th>
+<th class="p-2">Nombre</th>
+<th class="p-2">Fecha</th>
+<th class="p-2">Observaciones</th>
+<th class="p-2">Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaCertificados"></tbody>
+
+
+</table>
+</div>
+
+<!-- MOBILE -->
+
+<div id="tablaCertificadosMobile" class="space-y-3 md:hidden"></div>
+
+</div>
+</div>
+
+<!-- MODAL AUTORIZACIÓN ELIMINAR -->
+<div id="modalEliminarCert"
+class="fixed inset-0 hidden z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- Encabezado -->
+        <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-5 text-white">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-8 h-8"></i>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-bold">
+                        Autorización requerida
+                    </h3>
+
+                    <p class="text-red-100 text-sm mt-1">
+                        Debe ingresar un usuario administrador para continuar.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Contenido -->
+        <div class="p-6">
+
+            <input type="hidden" id="idCertEliminar">
+
+            <div class="space-y-5">
+
+                <div>
+
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Usuario
+                    </label>
+
+                    <div class="relative">
+
+                        <i data-lucide="user"
+                        class="absolute left-3 top-3.5 w-5 h-5 text-gray-400"></i>
+
+                        <input
+                            id="usuarioEliminar"
+                            type="text"
+                            placeholder="Ingrese su usuario"
+                            class="w-full border border-gray-300 rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500">
+
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        Contraseña
+                    </label>
+
+                    <div class="relative">
+
+                        <i data-lucide="lock"
+                        class="absolute left-3 top-3.5 w-5 h-5 text-gray-400"></i>
+
+                        <input
+                            id="passwordEliminar"
+                            type="password"
+                            placeholder="Ingrese su contraseña"
+                            class="w-full border border-gray-300 rounded-xl pl-11 pr-12 py-3 focus:outline-none focus:ring-2 focus:ring-red-500">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Botones -->
+        <div class="bg-gray-50 border-t px-6 py-4 flex justify-end gap-3">
+
+            <button
+                onclick="cerrarModalEliminar()"
+                class="px-5 py-2.5 rounded-xl border border-gray-300 font-medium hover:bg-gray-100 transition">
+
+                Cancelar
+
+            </button>
+
+            <button
+                onclick="confirmarEliminarCert()"
+                class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg transition flex items-center gap-2">
+
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+
+                Autorizar y eliminar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+</main>
+
+<!-- MODAL -->
+
+<div id="modalCertificado"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-lg rounded-xl shadow-lg max-h-[90vh] overflow-y-auto">
+
+<div class="flex justify-between items-center p-4 border-b bg-slate-50">
+<h3 class="font-semibold text-lg text-slate-700">Nuevo Certificado</h3>
+<button onclick="cerrarModalCertificado()" class="text-slate-500 hover:text-red-500">
+<i data-lucide="x"></i>
+</button>
+</div>
+
+<form id="formCertificado" enctype="multipart/form-data">
+
+<div class="p-5 space-y-4">
+
+<div>
+<label class="text-sm font-medium text-slate-600">Proveedor</label>
+<select id="proveedor" name="idProveedor"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500"
+onchange="cargarSucursalesSelect()">
+<option value="">Seleccione proveedor</option>
+</select>
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Sucursal</label>
+<select id="sucursal" name="idSucursal"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500">
+<option value="">Seleccione sucursal</option>
+</select>
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Nombre</label>
+<input type="text" name="nombre"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500">
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Fecha Inicio</label>
+<input type="date" name="fechaInicio"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500">
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Fecha Final</label>
+<input type="date" name="fecha"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500">
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Observaciones</label>
+<textarea name="observaciones"
+class="w-full mt-1 border p-2 rounded-lg focus:ring-2 focus:ring-green-500"></textarea>
+</div>
+
+<div>
+<label class="text-sm font-medium text-slate-600">Archivo PDF</label>
+<input type="file" name="archivo"
+class="w-full mt-1 border p-2 rounded-lg">
+</div>
+
+</div>
+
+<div class="flex flex-col md:flex-row justify-end gap-3 p-4 border-t bg-slate-50">
+
+<button type="button"
+onclick="cerrarModalCertificado()"
+class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+<i data-lucide="x" class="w-4 h-4"></i>
+Cancelar
+</button>
+
+<button type="submit"
+class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white shadow-md">
+<i data-lucide="save" class="w-4 h-4"></i>
+Guardar
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+<!-- TOAST -->
+
+<div id="toast"
+class="fixed top-5 right-5 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-[99999]">
+✔ Mensaje
+</div>
+
+<!-- LOADER -->
+<div id="loader"
+class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden z-[999999] flex items-center justify-center">
+
+    <div class="bg-white rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center">
+
+        <div class="w-14 h-14 border-4 border-green-200 border-t-green-600 rounded-full animate-spin"></div>
+
+        <p id="loaderTexto" class="mt-4 text-gray-700 font-semibold">
+            Procesando...
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+let certificadosGlobal = [];
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    const hoy = new Date().toISOString().split("T")[0];
+
+    document.getElementById("filtroInicio").value = hoy;
+    document.getElementById("filtroFin").value = hoy;
+
+    lucide.createIcons();
+
+    cargarProveedores();
+    filtrarCertificados();
+
+});
+
+function mostrarToast(mensaje, tipo = "success"){
+
+    const toast = document.getElementById("toast");
+    toast.innerText = mensaje;
+
+    toast.className = `fixed top-5 right-5 text-white px-6 py-3 rounded-lg shadow-lg transition-all duration-300 z-[99999] ${tipo === 'error' ? 'bg-red-600' : 'bg-green-600'}`;
+
+    toast.classList.remove("opacity-0", "pointer-events-none");
+    toast.classList.add("opacity-100");
+
+    setTimeout(() => {
+        toast.classList.replace("opacity-100", "opacity-0");
+        toast.classList.add("pointer-events-none");
+    }, 3000);
+}
+
+function abrirModalCertificado(){
+    document.getElementById("modalCertificado").classList.remove("hidden");
+}
+
+function cerrarModalCertificado(){
+    document.getElementById("modalCertificado").classList.add("hidden");
+    document.getElementById("formCertificado").reset();
+}
+
+function cargarProveedores(){
+    fetch("/Ecoplanet/Proveedores/Listar")
+    .then(res => res.json())
+    .then(data => {
+
+        let html = `<option value="">Seleccione proveedor</option>`;
+
+        data.forEach(p => {
+            html += `<option value="${p.id}">${p.nombre}</option>`;
+        });
+
+        document.getElementById("proveedor").innerHTML = html;
+
+    });
+}
+
+function cargarSucursalesSelect(){
+
+    const id = document.getElementById("proveedor").value;
+    const select = document.getElementById("sucursal");
+
+    select.innerHTML = `<option value="">Seleccione sucursal</option>`;
+
+    if(!id) return;
+
+    fetch("/Ecoplanet/Sucursales/Listar?id=" + id)
+    .then(res => res.json())
+    .then(data => {
+
+        data.forEach(s => {
+            select.innerHTML += `<option value="${s.id}">${s.nombre}</option>`;
+        });
+
+    });
+}
+
+function filtrarCertificados(){
+
+    const inicio = document.getElementById("filtroInicio").value;
+    const fin = document.getElementById("filtroFin").value;
+
+    if(!inicio || !fin){
+        mostrarToast("Seleccione ambas fechas","error");
+        return;
+    }
+
+    mostrarLoader("Cargando certificados...");
+
+    fetch(`/Ecoplanet/Certificados/Listar?inicio=${inicio}&fin=${fin}`)
+    .then(res => res.json())
+    .then(data => {
+
+        certificadosGlobal = data;
+
+        renderTabla(data);
+
+    })
+    .catch(() => {
+
+        mostrarToast("No se pudieron cargar los certificados","error");
+
+    })
+    .finally(() => {
+
+        ocultarLoader();
+
+    });
+
+}
+function llenarFiltros(data){
+
+    let proveedores = new Map();
+    let sucursales = new Map();
+
+    data.forEach(c => {
+        if (c.idProveedor) proveedores.set(c.idProveedor, c.proveedor);
+        if (c.idSucursal) sucursales.set(c.idSucursal, c.sucursal);
+    });
+
+    let htmlProv = `<option value="">Todos los proveedores</option>`;
+    proveedores.forEach((nombre, id) => {
+        htmlProv += `<option value="${id}">${nombre}</option>`;
+    });
+    document.getElementById("filtroProveedor").innerHTML = htmlProv;
+
+    let htmlSuc = `<option value="">Todas las sucursales</option>`;
+    sucursales.forEach((nombre, id) => {
+        htmlSuc += `<option value="${id}">${nombre}</option>`;
+    });
+    document.getElementById("filtroSucursal").innerHTML = htmlSuc;
+}
+
+function filtrarFrontend(){
+
+    const textoProveedor = document.getElementById("filtroProveedor").value.toLowerCase();
+    const textoSucursal = document.getElementById("filtroSucursal").value.toLowerCase();
+
+    let data = [...certificadosGlobal];
+
+    // 🔥 FILTRO POR TEXTO (COINCIDENCIA PARCIAL)
+    if(textoProveedor){
+        data = data.filter(c => 
+            c.proveedor && c.proveedor.toLowerCase().includes(textoProveedor)
+        );
+    }
+
+    if(textoSucursal){
+        data = data.filter(c => 
+            c.sucursal && c.sucursal.toLowerCase().includes(textoSucursal)
+        );
+    }
+
+    renderTabla(data);
+}
+
+function renderTabla(data){
+
+    let html = "";
+    let mobile = "";
+
+    if(!data || data.length === 0){
+
+        document.getElementById("tablaCertificados").innerHTML =
+        `<tr><td colspan="6" class="text-center p-4 text-gray-500">No hay certificados</td></tr>`;
+
+        document.getElementById("tablaCertificadosMobile").innerHTML =
+        `<div class="text-center text-gray-500">No hay certificados</div>`;
+
+        return;
+    }
+
+    data.forEach(c => {
+
+        html += `
+        <tr class="border-t">
+        <td class="p-2">${c.proveedor}</td>
+        <td class="p-2">${c.sucursal}</td>
+        <td class="p-2">${c.nombre}</td>
+        <td class="p-2">${c.fechaInicio} - ${c.fechaFin}</td>
+        <td class="p-2">${c.obs || '-'}</td>
+        <td class="p-2 text-center flex justify-center gap-2">
+
+        <a href="/Ecoplanet/Certificados/Descargar?id=${c.id}"
+class="flex items-center gap-1 bg-blue-500 text-white px-2 py-1 rounded">
+<i data-lucide="download" class="w-4 h-4"></i>
+</a>
+
+        <button onclick="abrirModalEliminar('${c.id}')"
+        class="flex items-center gap-1 bg-red-500 text-white px-2 py-1 rounded">
+        <i data-lucide="trash" class="w-4 h-4"></i>
+        </button>
+
+        </td>
+        </tr>
+        `;
+
+        mobile += `
+<div class="border rounded-lg p-3 shadow-sm space-y-2">
+
+<div><b>Proveedor:</b> ${c.proveedor}</div>
+<div><b>Sucursal:</b> ${c.sucursal}</div>
+<div><b>Nombre:</b> ${c.nombre}</div>
+<div><b>Fecha:</b> ${c.fechaInicio} - ${c.fechaFin}</div>
+
+<div class="flex gap-2 pt-2">
+
+<a href="/Ecoplanet/Certificados/Descargar?id=${c.id}"
+class="flex-1 flex items-center justify-center gap-1 bg-blue-500 text-white px-2 py-2 rounded">
+<i data-lucide="download" class="w-4 h-4"></i>
+Descargar
+</a>
+
+<button onclick="abrirModalEliminar('${c.id}')"
+class="flex-1 flex items-center justify-center gap-1 bg-red-500 text-white px-2 py-2 rounded">
+<i data-lucide="trash" class="w-4 h-4"></i>
+Eliminar
+</button>
+
+</div>
+
+</div>
+`;
+    });
+
+    document.getElementById("tablaCertificados").innerHTML = html;
+    document.getElementById("tablaCertificadosMobile").innerHTML = mobile;
+
+    lucide.createIcons();
+}
+
+function limpiarFiltro(){
+
+    const hoy = new Date().toISOString().split("T")[0];
+
+    document.getElementById("filtroInicio").value = hoy;
+    document.getElementById("filtroFin").value = hoy;
+
+    document.getElementById("filtroProveedor").value = "";
+    document.getElementById("filtroSucursal").value = "";
+
+    filtrarCertificados();
+}
+
+document.getElementById("formCertificado").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    mostrarLoader("Guardando certificado...");
+
+    const formData = new FormData(this);
+
+    fetch("/Ecoplanet/Certificados/Crear",{
+        method:"POST",
+        body:formData
+    })
+    .then(res => res.ok ? res.json() : res.text().then(t => { throw new Error(t); }))
+    .then(data => {
+
+        mostrarToast(data.mensaje || "Guardado correctamente");
+
+        cerrarModalCertificado();
+
+        filtrarCertificados();
+
+    })
+    .catch(err => {
+
+        mostrarToast(err.message,"error");
+
+    })
+    .finally(() => {
+
+        ocultarLoader();
+
+    });
+
+});
+function eliminarCert(id){
+
+    if(!confirm("¿Eliminar certificado?")) return;
+
+    const formData = new FormData();
+    formData.append("id", id);
+
+    fetch("/Ecoplanet/Certificados/Eliminar", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+.then(data => {
+
+    mostrarToast(data.mensaje);
+
+    filtrarCertificados();
+
+})
+.catch(() => {
+
+    mostrarToast("No se pudo eliminar el certificado","error");
+
+});
+}
+
+function abrirModalEliminar(id){
+
+    document.getElementById("idCertEliminar").value = id;
+    document.getElementById("usuarioEliminar").value = "";
+    document.getElementById("passwordEliminar").value = "";
+
+    document.getElementById("modalEliminarCert").classList.remove("hidden");
+}
+
+function cerrarModalEliminar(){
+
+    document.getElementById("modalEliminarCert").classList.add("hidden");
+}
+
+function confirmarEliminarCert(){
+
+    const id = document.getElementById("idCertEliminar").value;
+    const usuario = document.getElementById("usuarioEliminar").value.trim();
+    const password = document.getElementById("passwordEliminar").value;
+
+    if(usuario === "" || password === ""){
+        mostrarToast("Ingrese usuario y contraseña","error");
+        return;
+    }
+
+    mostrarLoader("Eliminando certificado...");
+
+    const formData = new FormData();
+    formData.append("id", id);
+    formData.append("usuario", usuario);
+    formData.append("password", password);
+
+    fetch("/Ecoplanet/Certificados/Eliminar",{
+        method:"POST",
+        body:formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.ok){
+
+            mostrarToast(data.mensaje);
+
+            cerrarModalEliminar();
+
+            filtrarCertificados();
+
+        }else{
+
+            mostrarToast(data.mensaje,"error");
+
+        }
+
+    })
+    .catch(() => {
+
+        mostrarToast("No se pudo eliminar el certificado","error");
+
+    })
+    .finally(() => {
+
+        ocultarLoader();
+
+    });
+
+}
+function mostrarLoader(texto = "Procesando..."){
+
+    document.getElementById("loaderTexto").innerText = texto;
+    document.getElementById("loader").classList.remove("hidden");
+
+}
+function ocultarLoader(){
+
+    document.getElementById("loader").classList.add("hidden");
+
+}
+
+</script>
+
+{{end}}

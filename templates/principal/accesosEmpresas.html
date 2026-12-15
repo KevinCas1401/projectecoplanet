@@ -1,0 +1,157 @@
+{{define "content"}}
+
+<main class="flex-1 px-4 sm:px-6 py-6">
+<div class="max-w-7xl mx-auto">
+
+<div class="panel p-4 sm:p-6">
+
+<h2 class="text-xl font-bold mb-4">Accesos a Sucursales</h2>
+
+<div class="grid md:grid-cols-3 gap-4 mb-4">
+
+<!-- USUARIO -->
+
+<select id="usuario" class="border p-2 rounded">
+<option value="">Usuario Empresa</option>
+{{range .Usuarios}}
+<option value="{{.id}}">{{.correo}}</option>
+{{end}}
+</select>
+
+<!-- PROVEEDOR -->
+
+<select id="proveedor" class="border p-2 rounded">
+<option value="">Proveedor</option>
+{{range .Proveedores}}
+<option value="{{.id}}">{{.nombre}}</option>
+{{end}}
+</select>
+
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+
+<div>
+<h3>Disponibles</h3>
+<div id="disponibles" class="border h-64 overflow-auto p-2"></div>
+</div>
+
+<div>
+<h3>Asignados</h3>
+<div id="asignados" class="border h-64 overflow-auto p-2"></div>
+</div>
+
+</div>
+
+<div class="mt-4 flex gap-2 justify-end">
+<button onclick="asignar()" class="bg-green-600 text-white px-4 py-2 rounded">Asignar</button>
+<button onclick="quitar()" class="bg-red-600 text-white px-4 py-2 rounded">Quitar</button>
+</div>
+
+</div>
+</div>
+</main>
+
+<script>
+
+const BASE_URL = window.location.origin + "/Ecoplanet"
+
+document.getElementById("proveedor").addEventListener("change", cargar)
+document.getElementById("usuario").addEventListener("change", cargar)
+
+function cargar(){
+
+    let usuario = document.getElementById("usuario").value
+    let proveedor = document.getElementById("proveedor").value
+
+    if(!usuario) return
+
+    fetch(BASE_URL + "/AccesosEmpresas/Listar",{
+        method:"POST",
+        headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+        body:
+            "idusuario=" + usuario +
+            "&idproveedor=" + proveedor
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        llenar("asignados", data.asignados)
+        llenar("disponibles", data.disponibles)
+    })
+}
+
+function llenar(id,datos){
+    let cont = document.getElementById(id)
+    cont.innerHTML=""
+    cont.dataset.selected=""
+
+    datos.forEach(d=>{
+        let div = document.createElement("div")
+        div.textContent = d.nombre
+        div.dataset.id = d.id
+        div.className="cursor-pointer hover:bg-gray-200 p-1"
+
+        div.onclick = function(){
+            document.querySelectorAll("#"+id+" div")
+                .forEach(e=>e.classList.remove("bg-blue-200"))
+
+            div.classList.add("bg-blue-200")
+            cont.dataset.selected = d.id
+        }
+
+        cont.appendChild(div)
+    })
+}
+
+function asignar(){
+    let usuario = usuarioSel()
+    let sucursal = document.getElementById("disponibles").dataset.selected
+
+    if(!usuario || !sucursal) return
+
+    fetch(BASE_URL + "/AccesosEmpresas/Asignar",{
+        method:"POST",
+        headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+        body:"idusuario="+usuario+"&idsucursal="+sucursal
+    }).then(()=>cargar())
+}
+
+function quitar(){
+    let usuario = usuarioSel()
+    let sucursal = document.getElementById("asignados").dataset.selected
+
+    if(!usuario || !sucursal) return
+
+    fetch(BASE_URL + "/AccesosEmpresas/Quitar",{
+        method:"POST",
+        headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+        body:"idusuario="+usuario+"&idsucursal="+sucursal
+    }).then(()=>cargar())
+}
+
+function usuarioSel(){
+    return document.getElementById("usuario").value
+}
+
+
+document.getElementById("usuario").addEventListener("change", ()=>{
+
+    // limpiar proveedor
+    document.getElementById("proveedor").value = ""
+
+    // limpiar listas
+    document.getElementById("disponibles").innerHTML = ""
+    document.getElementById("asignados").innerHTML = ""
+
+    cargar()
+})
+
+if(!proveedor){
+    document.getElementById("disponibles").innerHTML = 
+        "<p class='text-gray-400'>Seleccione un proveedor</p>"
+}
+</script>
+
+{{end}}
+
+

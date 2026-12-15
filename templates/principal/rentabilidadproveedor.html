@@ -1,0 +1,600 @@
+
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+    <div class="w-full">
+        <div class="panel p-4 md:p-6 text-black">
+
+            <!-- ENCABEZADO -->
+            <div class="flex flex-col md:flex-row md:items-center
+                        md:justify-between gap-3 mb-6">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">
+                        Rentabilidad por proveedor
+                    </h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Resumen de compras, ventas y utilidad por período.
+                    </p>
+                </div>
+
+                <div class="text-green-700 font-semibold">
+                    📊 Análisis de rentabilidad
+                </div>
+            </div>
+
+            <!-- FORMULARIO DE FILTROS -->
+            <div class="border rounded-xl p-4 md:p-5 bg-gray-50">
+                <h3 class="text-lg font-semibold mb-4">
+                    Parámetros del reporte
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- PROVEEDOR -->
+                    <div>
+                        <label for="proveedor"
+                               class="block text-sm font-medium text-gray-700 mb-1">
+                            Proveedor <span class="text-red-600">*</span>
+                        </label>
+
+                        <select id="proveedor"
+                                class="w-full border border-gray-300 rounded-lg
+                                       p-2.5 bg-white">
+                            <option value="">Cargando proveedores...</option>
+                        </select>
+                    </div>
+
+                    <!-- SUCURSAL -->
+                    <div>
+                        <label for="sucursalProveedor"
+                               class="block text-sm font-medium text-gray-700 mb-1">
+                            Sucursal del proveedor
+                            <span class="text-red-600">*</span>
+                        </label>
+
+                        <select id="sucursalProveedor"
+                                disabled
+                                class="w-full border border-gray-300 rounded-lg
+                                       p-2.5 bg-white disabled:bg-gray-100">
+                            <option value="">
+                                Primero seleccione un proveedor
+                            </option>
+                        </select>
+
+                        <p class="text-xs text-gray-500 mt-1">
+                            Solo se mostrarán las sucursales del proveedor elegido.
+                        </p>
+                    </div>
+
+                    <!-- FECHA INICIAL -->
+                    <div>
+                        <label for="fechaInicio"
+                               class="block text-sm font-medium text-gray-700 mb-1">
+                            Fecha inicial <span class="text-red-600">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="fechaInicio"
+                               class="w-full border border-gray-300 rounded-lg
+                                      p-2.5 bg-white">
+                    </div>
+
+                    <!-- FECHA FINAL -->
+                    <div>
+                        <label for="fechaFin"
+                               class="block text-sm font-medium text-gray-700 mb-1">
+                            Fecha final <span class="text-red-600">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="fechaFin"
+                               class="w-full border border-gray-300 rounded-lg
+                                      p-2.5 bg-white">
+                    </div>
+
+                </div>
+
+                <!-- INGRESOS Y GASTOS ADICIONALES -->
+                <div class="mt-5 border-t pt-5">
+                    <h3 class="text-base font-semibold text-gray-800 mb-1">
+                        Ajustes adicionales para la rentabilidad
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        Si existen otros movimientos que deban incluirse, ingréselos aquí. Si los deja vacíos, se tomarán como Q0.00.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="descripcionGastosAdicionales"
+                                   class="block text-sm font-medium text-gray-700 mb-1">
+                                Descripción del gasto adicional
+                            </label>
+                            <input type="text"
+                                   id="descripcionGastosAdicionales"
+                                   maxlength="250"
+                                   placeholder="Ej. Reparación de vehículo"
+                                   class="w-full border border-gray-300 rounded-lg p-2.5 bg-white mb-3">
+
+                            <label for="gastosAdicionales"
+                                   class="block text-sm font-medium text-gray-700 mb-1">
+                                Monto del gasto (Q)
+                            </label>
+                            <input type="number"
+                                   id="gastosAdicionales"
+                                   min="0"
+                                   step="0.01"
+                                   inputmode="decimal"
+                                   placeholder="0.00"
+                                   class="w-full border border-gray-300 rounded-lg p-2.5 bg-white">
+                            <p class="text-xs text-gray-500 mt-1">
+                                Se sumará a los gastos considerados para calcular la utilidad.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="descripcionIngresosAdicionales"
+                                   class="block text-sm font-medium text-gray-700 mb-1">
+                                Descripción del ingreso adicional
+                            </label>
+                            <input type="text"
+                                   id="descripcionIngresosAdicionales"
+                                   maxlength="250"
+                                   placeholder="Ej. Ingreso por servicio adicional"
+                                   class="w-full border border-gray-300 rounded-lg p-2.5 bg-white mb-3">
+
+                            <label for="ingresosAdicionales"
+                                   class="block text-sm font-medium text-gray-700 mb-1">
+                                Monto del ingreso (Q)
+                            </label>
+                            <input type="number"
+                                   id="ingresosAdicionales"
+                                   min="0"
+                                   step="0.01"
+                                   inputmode="decimal"
+                                   placeholder="0.00"
+                                   class="w-full border border-gray-300 rounded-lg p-2.5 bg-white">
+                            <p class="text-xs text-gray-500 mt-1">
+                                Se sumará a los ingresos considerados para calcular la utilidad.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MENSAJE -->
+                <div id="mensajeRentabilidad"
+                     class="hidden mt-4 rounded-lg p-3 text-sm"
+                     role="status"
+                     aria-live="polite">
+                </div>
+
+                <!-- BOTONES -->
+                <div class="flex flex-col sm:flex-row justify-end gap-3 mt-6">
+
+                    <button type="button"
+                            id="btnLimpiar"
+                            class="px-4 py-2.5 rounded-lg bg-gray-200
+                                   hover:bg-gray-300 text-gray-800 font-medium">
+                        Limpiar filtros
+                    </button>
+
+                    <button type="button"
+                            id="btnGenerarPDF"
+                            class="px-5 py-2.5 rounded-lg bg-green-600
+                                   hover:bg-green-700 text-white font-semibold shadow">
+                        📄 Generar reporte PDF
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- INFORMACIÓN DEL REPORTE -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+
+                <div class="border rounded-xl p-4">
+                    <p class="text-sm text-gray-500">Compras</p>
+                    <p class="font-semibold mt-1">Detalle de materiales</p>
+                    <p class="text-xs text-gray-500 mt-2">
+                        Producto, unidad, cantidad, precio y total.
+                    </p>
+                </div>
+
+                <div class="border rounded-xl p-4">
+                    <p class="text-sm text-gray-500">Ventas</p>
+                    <p class="font-semibold mt-1">Detalle de productos vendidos</p>
+                    <p class="text-xs text-gray-500 mt-2">
+                        Cliente, sucursal, producto, cantidad y total.
+                    </p>
+                </div>
+
+                <div class="border rounded-xl p-4">
+                    <p class="text-sm text-gray-500">Resultado</p>
+                    <p class="font-semibold mt-1">Utilidad del período</p>
+                    <p class="text-xs text-gray-500 mt-2">
+                        Comparación de compras, ventas y utilidad.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const proveedorSelect = document.getElementById("proveedor");
+    const sucursalSelect = document.getElementById("sucursalProveedor");
+    const fechaInicio = document.getElementById("fechaInicio");
+    const fechaFin = document.getElementById("fechaFin");
+    const gastosAdicionalesInput = document.getElementById("gastosAdicionales");
+    const ingresosAdicionalesInput = document.getElementById("ingresosAdicionales");
+    const descripcionGastosAdicionalesInput = document.getElementById("descripcionGastosAdicionales");
+    const descripcionIngresosAdicionalesInput = document.getElementById("descripcionIngresosAdicionales");
+    const btnGenerarPDF = document.getElementById("btnGenerarPDF");
+    const btnLimpiar = document.getElementById("btnLimpiar");
+    const mensaje = document.getElementById("mensajeRentabilidad");
+
+    const urlProveedores =
+        "/Ecoplanet/RentabilidadProveedor/Proveedores";
+
+    const urlSucursales =
+        "/Ecoplanet/RentabilidadProveedor/Sucursales";
+
+    const urlReporte =
+        "/Ecoplanet/RentabilidadProveedor/ReportePDF";
+
+    let solicitudSucursales = 0;
+
+    function mostrarMensaje(texto, tipo = "info") {
+        mensaje.textContent = texto;
+
+        mensaje.classList.remove(
+            "hidden",
+            "bg-red-100",
+            "text-red-700",
+            "bg-green-100",
+            "text-green-700",
+            "bg-blue-100",
+            "text-blue-700"
+        );
+
+        if (tipo === "error") {
+            mensaje.classList.add("bg-red-100", "text-red-700");
+        } else if (tipo === "success") {
+            mensaje.classList.add("bg-green-100", "text-green-700");
+        } else {
+            mensaje.classList.add("bg-blue-100", "text-blue-700");
+        }
+    }
+
+    function ocultarMensaje() {
+        mensaje.classList.add("hidden");
+        mensaje.textContent = "";
+    }
+
+    function agregarOpcion(select, valor, texto) {
+        const opcion = document.createElement("option");
+        opcion.value = valor;
+        opcion.textContent = texto;
+        select.appendChild(opcion);
+    }
+
+    // Mantener ambas fechas dentro del mismo mes y año.
+    function obtenerLimitesMes(fecha) {
+        if (!fecha || !/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha)) {
+            return null;
+        }
+
+        const [anio, mes] = fecha.split("-").map(Number);
+        const ultimoDia = new Date(anio, mes, 0).getDate();
+
+        return {
+            mes: fecha.slice(0, 7),
+            inicio: `${anio}-${String(mes).padStart(2, "0")}-01`,
+            fin: `${anio}-${String(mes).padStart(2, "0")}-${String(ultimoDia).padStart(2, "0")}`
+        };
+    }
+
+    function actualizarRestriccionesFechas(campoModificado) {
+        const inicio = fechaInicio.value;
+        const fin = fechaFin.value;
+
+        if (campoModificado === "inicio" && inicio) {
+            const limites = obtenerLimitesMes(inicio);
+
+            fechaFin.min = limites.inicio;
+            fechaFin.max = limites.fin;
+
+            if (fin && fin.slice(0, 7) !== limites.mes) {
+                fechaFin.value = "";
+            }
+        } else if (campoModificado === "fin" && fin) {
+            const limites = obtenerLimitesMes(fin);
+
+            fechaInicio.min = limites.inicio;
+            fechaInicio.max = limites.fin;
+
+            if (inicio && inicio.slice(0, 7) !== limites.mes) {
+                fechaInicio.value = "";
+            }
+        }
+
+        // Si se borra una fecha, se quitan las restricciones del otro campo
+        // únicamente cuando ya no hay una fecha que determine el mes.
+        if (!fechaInicio.value && !fechaFin.value) {
+            fechaInicio.removeAttribute("min");
+            fechaInicio.removeAttribute("max");
+            fechaFin.removeAttribute("min");
+            fechaFin.removeAttribute("max");
+        } else if (!fechaInicio.value && fechaFin.value) {
+            const limites = obtenerLimitesMes(fechaFin.value);
+            fechaInicio.min = limites.inicio;
+            fechaInicio.max = limites.fin;
+        } else if (fechaInicio.value && !fechaFin.value) {
+            const limites = obtenerLimitesMes(fechaInicio.value);
+            fechaFin.min = limites.inicio;
+            fechaFin.max = limites.fin;
+        }
+    }
+
+    fechaInicio.addEventListener("change", function () {
+        ocultarMensaje();
+        actualizarRestriccionesFechas("inicio");
+    });
+
+    fechaFin.addEventListener("change", function () {
+        ocultarMensaje();
+        actualizarRestriccionesFechas("fin");
+    });
+
+    // CARGAR PROVEEDORES
+    async function cargarProveedores() {
+        proveedorSelect.disabled = true;
+        proveedorSelect.replaceChildren();
+        agregarOpcion(proveedorSelect, "", "Cargando proveedores...");
+
+        try {
+            const respuesta = await fetch(urlProveedores);
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudieron cargar los proveedores.");
+            }
+
+            const proveedores = await respuesta.json();
+
+            proveedorSelect.replaceChildren();
+            agregarOpcion(proveedorSelect, "", "Seleccione un proveedor");
+
+            (proveedores || []).forEach(function (p) {
+                const id = p.id ?? p.ID ?? p.Id;
+                const nombre = p.nombre ?? p.Nombre;
+
+                if (id != null && nombre != null) {
+                    agregarOpcion(proveedorSelect, id, nombre);
+                }
+            });
+
+            if (!proveedores || proveedores.length === 0) {
+                proveedorSelect.replaceChildren();
+                agregarOpcion(
+                    proveedorSelect,
+                    "",
+                    "No hay proveedores activos"
+                );
+            }
+
+            proveedorSelect.disabled = false;
+
+        } catch (error) {
+            console.error(error);
+            proveedorSelect.replaceChildren();
+            agregarOpcion(proveedorSelect, "", "Error al cargar proveedores");
+            mostrarMensaje(error.message, "error");
+        }
+    }
+
+    // CARGAR SUCURSALES DEL PROVEEDOR SELECCIONADO
+    async function cargarSucursalesProveedor(idProveedor) {
+        const solicitudActual = ++solicitudSucursales;
+
+        sucursalSelect.disabled = true;
+        sucursalSelect.replaceChildren();
+
+        if (!idProveedor) {
+            agregarOpcion(
+                sucursalSelect,
+                "",
+                "Primero seleccione un proveedor"
+            );
+            return;
+        }
+
+        agregarOpcion(sucursalSelect, "", "Cargando sucursales...");
+
+        try {
+            const respuesta = await fetch(
+                `${urlSucursales}?id=${encodeURIComponent(idProveedor)}`
+            );
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudieron cargar las sucursales.");
+            }
+
+            const sucursales = await respuesta.json();
+
+            // Evita mostrar resultados de un proveedor seleccionado anteriormente.
+            if (solicitudActual !== solicitudSucursales) {
+                return;
+            }
+
+            sucursalSelect.replaceChildren();
+            agregarOpcion(sucursalSelect, "", "Seleccione una sucursal");
+
+            (sucursales || []).forEach(function (s) {
+                const id = s.id ?? s.ID ?? s.Id;
+                const nombre = s.nombre ?? s.Nombre;
+
+                if (id != null && nombre != null) {
+                    agregarOpcion(sucursalSelect, id, nombre);
+                }
+            });
+
+            if (!sucursales || sucursales.length === 0) {
+                sucursalSelect.replaceChildren();
+                agregarOpcion(
+                    sucursalSelect,
+                    "",
+                    "Este proveedor no tiene sucursales"
+                );
+                return;
+            }
+
+            sucursalSelect.disabled = false;
+
+        } catch (error) {
+            if (solicitudActual !== solicitudSucursales) {
+                return;
+            }
+
+            console.error(error);
+            sucursalSelect.replaceChildren();
+            agregarOpcion(sucursalSelect, "", "Error al cargar sucursales");
+            mostrarMensaje(error.message, "error");
+        }
+    }
+
+    // AL CAMBIAR PROVEEDOR
+    proveedorSelect.addEventListener("change", function () {
+        ocultarMensaje();
+        cargarSucursalesProveedor(this.value);
+    });
+
+    // GENERAR PDF
+    btnGenerarPDF.addEventListener("click", function () {
+        ocultarMensaje();
+
+        const idProveedor = proveedorSelect.value;
+        const idSucursal = sucursalSelect.value;
+        const inicio = fechaInicio.value;
+        const fin = fechaFin.value;
+
+        if (!idProveedor) {
+            mostrarMensaje("Debes seleccionar un proveedor.", "error");
+            proveedorSelect.focus();
+            return;
+        }
+
+        if (!idSucursal) {
+            mostrarMensaje(
+                "Debes seleccionar una sucursal del proveedor.",
+                "error"
+            );
+            sucursalSelect.focus();
+            return;
+        }
+
+        if (!inicio || !fin) {
+            mostrarMensaje(
+                "Debes seleccionar la fecha inicial y la fecha final.",
+                "error"
+            );
+            return;
+        }
+
+        if (inicio > fin) {
+            mostrarMensaje(
+                "La fecha inicial no puede ser posterior a la fecha final.",
+                "error"
+            );
+            return;
+        }
+
+        if (inicio.slice(0, 7) !== fin.slice(0, 7)) {
+            mostrarMensaje(
+                "Debes seleccionar la fecha inicial y final dentro del mismo mes y año.",
+                "error"
+            );
+            return;
+        }
+
+        const gastosAdicionales = gastosAdicionalesInput.value.trim();
+        const ingresosAdicionales = ingresosAdicionalesInput.value.trim();
+        const descripcionGastosAdicionales = descripcionGastosAdicionalesInput.value.trim();
+        const descripcionIngresosAdicionales = descripcionIngresosAdicionalesInput.value.trim();
+
+        if (gastosAdicionales !== "" &&
+            (!Number.isFinite(Number(gastosAdicionales)) || Number(gastosAdicionales) < 0)) {
+            mostrarMensaje("Ingresa un monto válido y no negativo para los gastos adicionales.", "error");
+            gastosAdicionalesInput.focus();
+            return;
+        }
+
+        if (ingresosAdicionales !== "" &&
+            (!Number.isFinite(Number(ingresosAdicionales)) || Number(ingresosAdicionales) < 0)) {
+            mostrarMensaje("Ingresa un monto válido y no negativo para los ingresos adicionales.", "error");
+            ingresosAdicionalesInput.focus();
+            return;
+        }
+
+        if (Number(gastosAdicionales || 0) > 0 && !descripcionGastosAdicionales) {
+            mostrarMensaje("Escribe la descripción del gasto adicional.", "error");
+            descripcionGastosAdicionalesInput.focus();
+            return;
+        }
+
+        if (Number(ingresosAdicionales || 0) > 0 && !descripcionIngresosAdicionales) {
+            mostrarMensaje("Escribe la descripción del ingreso adicional.", "error");
+            descripcionIngresosAdicionalesInput.focus();
+            return;
+        }
+
+        const parametros = new URLSearchParams({
+            proveedorId: idProveedor,
+            sucursalId: idSucursal,
+            fechaInicio: inicio,
+            fechaFin: fin,
+            gastosAdicionales: gastosAdicionales || "0",
+            ingresosAdicionales: ingresosAdicionales || "0",
+            descripcionGastosAdicionales: descripcionGastosAdicionales,
+            descripcionIngresosAdicionales: descripcionIngresosAdicionales
+        });
+
+        const url = `${urlReporte}?${parametros.toString()}`;
+
+        window.open(url, "_blank");
+    });
+
+    // LIMPIAR FILTROS
+    btnLimpiar.addEventListener("click", function () {
+        proveedorSelect.value = "";
+        fechaInicio.value = "";
+        fechaFin.value = "";
+        fechaInicio.removeAttribute("min");
+        fechaInicio.removeAttribute("max");
+        fechaFin.removeAttribute("min");
+        fechaFin.removeAttribute("max");
+        gastosAdicionalesInput.value = "";
+        ingresosAdicionalesInput.value = "";
+        descripcionGastosAdicionalesInput.value = "";
+        descripcionIngresosAdicionalesInput.value = "";
+
+        solicitudSucursales++;
+        sucursalSelect.replaceChildren();
+        agregarOpcion(
+            sucursalSelect,
+            "",
+            "Primero seleccione un proveedor"
+        );
+        sucursalSelect.disabled = true;
+
+        ocultarMensaje();
+    });
+
+    // INICIALIZAR
+    cargarProveedores();
+
+});
+</script>
+
+{{end}}

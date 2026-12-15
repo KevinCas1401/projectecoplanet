@@ -1,0 +1,206 @@
+{{define "content"}}
+
+<main class="flex-1 px-4 sm:px-6 py-6">
+
+<section class="w-full max-w-6xl mx-auto">
+
+<div class="panel p-6">
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-2">
+
+<div class="flex items-center gap-3">
+
+<h2 class="text-lg md:text-xl font-semibold text-slate-800">
+Mensajes de Contacto
+</h2>
+
+{{if gt .Pendientes 0}} <span class="px-2 py-1 text-xs rounded-full bg-red-500 text-white font-semibold">
+{{.Pendientes}} </span>
+{{end}}
+
+</div>
+
+<p class="text-xs md:text-sm text-slate-500">
+Solicitudes recibidas desde la página web
+</p>
+
+</div>
+
+<div class="overflow-x-auto">
+
+<table class="w-full text-sm">
+
+<thead class="text-left text-slate-500 border-b border-slate-200">
+<tr>
+<th class="py-3 px-3">Nombre</th>
+<th class="py-3 px-3 hidden md:table-cell">Teléfono</th>
+<th class="py-3 px-3 hidden md:table-cell">Correo</th>
+<th class="py-3 px-3 hidden md:table-cell">Mensaje</th>
+<th class="py-3 px-3">Estado</th>
+<th class="py-3 px-3 hidden md:table-cell">Usuario</th>
+<th class="py-3 px-3 hidden md:table-cell">Fecha</th>
+<th class="py-3 px-3">Acción</th>
+</tr>
+</thead>
+
+<tbody class="divide-y divide-slate-100">
+
+{{range .Mensajes}}
+
+<tr class="hover:bg-slate-50 transition">
+
+<td class="py-3 px-3 font-medium text-slate-700">
+{{.Nombre}}
+
+<div class="md:hidden mt-1">
+<button onclick="verMensaje(
+'{{.Nombre}}',
+'{{.Telefono}}',
+'{{.Correo}}',
+`{{.Mensaje}}`,
+'{{.Fecha}}'
+)" class="text-xs text-blue-600 font-medium">
+Ver mensaje
+</button>
+</div>
+
+</td>
+
+<td class="py-3 px-3 text-slate-600 hidden md:table-cell">
+{{.Telefono}}
+</td>
+
+<td class="py-3 px-3 text-slate-600 hidden md:table-cell">
+{{.Correo}}
+</td>
+
+<td class="py-3 px-3 text-slate-600 hidden md:table-cell">
+{{.Mensaje}}
+</td>
+
+<td class="py-3 px-3">
+
+{{if eq .Estado "pendiente"}} <span class="px-2 py-1 rounded-full text-xs bg-red-100 text-red-600">
+Pendiente </span>
+{{end}}
+
+{{if eq .Estado "en seguimiento"}} <span class="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">
+En seguimiento </span>
+{{end}}
+
+{{if eq .Estado "finalizado"}} <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-600">
+Finalizado </span>
+{{end}}
+
+</td>
+
+<td class="py-3 px-3 hidden md:table-cell">
+{{if .Usuario}}
+{{.Usuario}}
+{{else}}
+<span class="text-slate-400">-</span>
+{{end}}
+</td>
+
+<td class="py-3 px-3 text-xs text-slate-500 hidden md:table-cell">
+{{.Fecha}}
+</td>
+
+<td class="py-3 px-3">
+
+{{if eq .Estado "pendiente"}}
+
+<form method="POST" action="/Ecoplanet/Mensajes/Seguimiento">
+<input type="hidden" name="id" value="{{.ID}}">
+<button class="px-3 py-1 rounded-lg bg-yellow-500 hover:bg-yellow-600 text-white text-xs">
+Tomar
+</button>
+</form>
+{{end}}
+
+{{if eq .Estado "en seguimiento"}}
+
+<form method="POST" action="/Ecoplanet/Mensajes/Finalizar">
+<input type="hidden" name="id" value="{{.ID}}">
+<button class="px-3 py-1 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs">
+Finalizar
+</button>
+</form>
+{{end}}
+
+{{if eq .Estado "finalizado"}} <span class="text-slate-400 text-xs">
+Completado </span>
+{{end}}
+
+</td>
+
+</tr>
+
+{{end}}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+<!-- MODAL -->
+
+<div id="modalMensaje" class="fixed inset-0 bg-black bg-opacity-50 z-50" style="display:none;">
+
+<div class="flex items-center justify-center min-h-screen p-4">
+
+<div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-5">
+
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-semibold text-slate-700">
+Detalle del mensaje
+</h3>
+
+<button onclick="cerrarModal()" class="text-slate-500 text-lg">
+✕
+</button>
+</div>
+
+<div class="space-y-2 text-sm">
+
+<p><strong>Nombre:</strong> <span id="mNombre"></span></p>
+<p><strong>Teléfono:</strong> <span id="mTelefono"></span></p>
+<p><strong>Correo:</strong> <span id="mCorreo"></span></p>
+<p><strong>Fecha:</strong> <span id="mFecha"></span></p>
+
+<div>
+<p class="font-semibold">Mensaje:</p>
+<p id="mMensaje" class="bg-slate-100 p-3 rounded-lg mt-1"></p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+function verMensaje(nombre, telefono, correo, mensaje, fecha){
+document.getElementById("mNombre").innerText = nombre
+document.getElementById("mTelefono").innerText = telefono
+document.getElementById("mCorreo").innerText = correo
+document.getElementById("mMensaje").innerText = mensaje
+document.getElementById("mFecha").innerText = fecha
+document.getElementById("modalMensaje").style.display = "block"
+}
+
+function cerrarModal(){
+document.getElementById("modalMensaje").style.display = "none"
+}
+</script>
+
+{{end}}

@@ -1,0 +1,163 @@
+{{define "content"}}
+
+<main class="trazabilidad-main">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family: Montserrat, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+background:#f3f5f7;
+color:#0f172a;
+}
+
+.trazabilidad-main{
+margin-top:120px;
+}
+
+section{
+padding:65px 0;
+}
+
+.container{
+width:min(1300px,92%);
+margin:auto;
+}
+
+/* HERO */
+.hero{
+background:linear-gradient(135deg,#16a34a,#22c55e);
+color:white;
+padding:60px 0;
+border-radius:0 0 40px 40px;
+}
+
+.hero h1{
+margin:0 0 10px;
+font-size:34px;
+font-weight:900;
+}
+
+.hero p{
+margin:0;
+opacity:.95;
+font-weight:500;
+}
+
+/* IMAGEN */
+.trazabilidad-img{
+margin-top:40px;
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 12px 30px rgba(2,6,23,.08);
+text-align:center;
+}
+
+.trazabilidad-img img{
+width:100%;
+max-width:1000px;
+height:auto;
+border-radius:12px;
+transition: transform 0.3s ease;
+cursor:pointer;
+}
+
+.trazabilidad-img img:hover{
+transform: scale(1.02);
+}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+z-index:999;
+padding-top:60px;
+left:0;
+top:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.85);
+}
+
+.modal img{
+margin:auto;
+display:block;
+max-width:90%;
+max-height:80vh;
+border-radius:12px;
+}
+
+.modal:target{
+display:block;
+}
+
+/* FOOTER */
+.footer{
+margin-top:40px;
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 12px 30px rgba(2,6,23,.05);
+text-align:center;
+font-weight:700;
+color:#16a34a;
+}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+.hero h1{
+font-size:26px;
+}
+}
+
+</style>
+
+<!-- HERO -->
+<section class="hero">
+<div class="container">
+<h1>Trazabilidad y disposición final de los residuos</h1>
+<p>
+Proceso integral que garantiza la gestión responsable desde su generación hasta su disposición final.
+</p>
+</div>
+</section>
+
+<!-- IMAGEN -->
+<section>
+<div class="container">
+
+<div class="trazabilidad-img">
+    <a href="#imgModal">
+        <img src="/public/img/trazabilidad.png" alt="Trazabilidad">
+    </a>
+</div>
+
+<div id="imgModal" class="modal">
+    <a href="#">
+        <img src="/public/img/trazabilidad.png" alt="Trazabilidad ampliada">
+    </a>
+</div>
+
+
+
+</div>
+</section>
+
+</main>
+
+<script>
+function ajustarEspacio(){
+  const header = document.querySelector("header");
+  const main = document.querySelector("main");
+  if(header && main){
+    main.style.marginTop = header.offsetHeight + "px";
+  }
+}
+
+window.addEventListener("load", ajustarEspacio);
+window.addEventListener("resize", ajustarEspacio);
+</script>
+
+{{end}}

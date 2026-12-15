@@ -1,0 +1,224 @@
+{{define "content"}}
+
+<main class="flex-1 px-4 sm:px-6 py-6">
+
+<div class="max-w-7xl mx-auto">
+
+<div class="panel p-4 sm:p-6">
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+<h2 class="text-xl sm:text-2xl font-bold text-slate-800">Usuarios</h2>
+
+<div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+
+<input 
+type="text"
+id="buscarUsuario"
+placeholder="Buscar usuario..."
+class="w-full sm:w-64 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+onkeyup="filtrarUsuarios()"
+>
+
+<button onclick="abrirModalUsuario()"
+class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap">
++ Nuevo Usuario
+</button>
+
+</div>
+
+</div>
+
+{{if .flash_mensaje}}
+<div class="mb-4 px-4 py-3 rounded-lg text-sm
+{{if eq .flash_css "success"}}bg-green-100 text-green-700 border border-green-300{{end}}
+{{if eq .flash_css "danger"}}bg-red-100 text-red-700 border border-red-300{{end}}
+{{if eq .flash_css "warning"}}bg-yellow-100 text-yellow-700 border border-yellow-300{{end}}
+">
+{{.flash_mensaje}}
+</div>
+{{end}}
+
+<div class="overflow-x-auto">
+<table id="tablaUsuarios" class="min-w-full text-sm border border-slate-200 rounded-lg">
+<thead class="bg-slate-100">
+<tr>
+<th class="p-3 text-left">ID</th>
+<th class="p-3 text-left">Nombre</th>
+<th class="p-3 text-left">Usuario</th>
+<th class="p-3 text-left">Estado</th>
+<th class="p-3 text-center">Acciones</th>
+</tr>
+</thead>
+
+<tbody>
+{{range .usuarios}}
+<tr class="border-t hover:bg-slate-50">
+
+<td class="p-3 whitespace-nowrap">{{.Id}}</td>
+<td class="p-3 whitespace-nowrap">{{.Nombre}}</td>
+<td class="p-3 whitespace-nowrap">{{.Usuario}}</td>
+
+<td class="p-3">
+{{if eq .Estado 1}}
+<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
+Activo
+</span>
+{{else}}
+<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">
+Inactivo
+</span>
+{{end}}
+</td>
+
+<td class="p-3">
+<div class="flex gap-1 sm:gap-2 justify-center">
+
+<button title="Cambiar clave"
+class="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded">
+<i data-lucide="key" class="w-4 h-4"></i>
+</button>
+
+<button title="Editar usuario"
+class="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded">
+<i data-lucide="pencil" class="w-4 h-4"></i>
+</button>
+
+{{if eq .Estado 1}}
+<button title="Desactivar usuario"
+class="bg-red-500 hover:bg-red-600 text-white p-2 rounded">
+<i data-lucide="user-x" class="w-4 h-4"></i>
+</button>
+{{else}}
+<button title="Activar usuario"
+class="bg-green-500 hover:bg-green-600 text-white p-2 rounded">
+<i data-lucide="user-check" class="w-4 h-4"></i>
+</button>
+{{end}}
+
+</div>
+</td>
+
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+</main>
+
+<!-- Modal crear usuario -->
+<div id="modalUsuario" class="fixed inset-0 bg-black/40 hidden z-50 flex items-center justify-center p-3"
+onclick="cerrarModalUsuario(event)">
+
+<div class="panel w-full max-w-3xl p-4 sm:p-6" onclick="event.stopPropagation()">
+
+<h2 class="text-lg sm:text-xl font-bold mb-4">Crear Usuario</h2>
+
+<form method="POST" action="/Ecoplanet/registrouser/post" class="space-y-4">
+
+<div>
+<label class="text-sm text-slate-600">Nombre Usuario</label>
+<input type="text" name="nombre" id="nombre" required oninput="generarUsuario()"
+class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2">
+</div>
+
+<div>
+<label class="text-sm text-slate-600">DPI</label>
+<input type="text" name="dpi" required
+class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2">
+</div>
+
+<div>
+<label class="text-sm text-slate-600">Tipo Usuario</label>
+<select name="idtipousuario" required
+class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2">
+<option value="">Seleccione</option>
+<option value="1">Administrador</option>
+<option value="2">Usuario</option>
+</select>
+</div>
+
+<div>
+<label class="text-sm text-slate-600">Estado</label>
+<select name="estado" required
+class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2">
+<option value="1">Activo</option>
+<option value="0">Inactivo</option>
+</select>
+</div>
+
+<div>
+<label class="text-sm text-slate-600">Usuario (Auto generado)</label>
+<input type="text" name="usuario" id="usuario" readonly
+class="w-full mt-1 bg-slate-100 border border-slate-300 rounded-lg px-3 py-2">
+</div>
+
+<div>
+<label class="text-sm text-slate-600">Contraseña</label>
+<input type="password" name="password" required
+class="w-full mt-1 border border-slate-300 rounded-lg px-3 py-2">
+</div>
+
+<div class="flex justify-end gap-2">
+<button type="button" onclick="cerrarModalUsuario()"
+class="px-4 py-2 rounded-lg bg-slate-200">
+Cancelar
+</button>
+
+<button type="submit"
+class="px-4 py-2 rounded-lg bg-green-600 text-white">
+Guardar
+</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+function abrirModalUsuario(){
+document.getElementById("modalUsuario").classList.remove("hidden");
+}
+
+function cerrarModalUsuario(){
+document.getElementById("modalUsuario").classList.add("hidden");
+}
+
+function generarUsuario() {
+const nombre = document.getElementById("nombre").value;
+
+if(nombre.trim() === ""){
+document.getElementById("usuario").value = "";
+return;
+}
+
+const limpio = nombre.toLowerCase()
+.replace(/\s+/g, '')
+.replace(/[^a-z0-9]/g, '');
+
+const random = Math.floor(100 + Math.random() * 900);
+
+document.getElementById("usuario").value = limpio + random;
+}
+
+function filtrarUsuarios(){
+let input = document.getElementById("buscarUsuario").value.toLowerCase();
+let filas = document.querySelectorAll("#tablaUsuarios tbody tr");
+
+filas.forEach(fila => {
+let texto = fila.textContent.toLowerCase();
+fila.style.display = texto.includes(input) ? "" : "none";
+});
+}
+
+lucide.createIcons();
+
+</script>
+
+{{end}}

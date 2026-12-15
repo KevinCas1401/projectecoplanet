@@ -1,0 +1,891 @@
+
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+    <div class="w-full">
+        <div class="panel p-4 md:p-6 text-black">
+
+            <!-- ENCABEZADO -->
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">Costeo de Fletes</h2>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Consulta las rutas de un período y asigna el costo del flete a cada empresa.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <i data-lucide="truck" class="w-5 h-5"></i>
+                    Gestión de rutas
+                </div>
+            </div>
+
+            <!-- RESUMEN -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+
+                <div class="border rounded-lg p-4 bg-gray-50">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-100 text-amber-700 p-3 rounded-lg">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Fletes pendientes</p>
+                            <p id="totalPendientes" class="text-2xl font-bold text-gray-800">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border rounded-lg p-4 bg-gray-50">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-green-100 text-green-700 p-3 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Fletes costeados</p>
+                            <p id="totalCosteados" class="text-2xl font-bold text-gray-800">0</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FILTRO PRINCIPAL POR FECHAS -->
+            <section class="border rounded-xl p-4 md:p-5 mb-6 bg-gray-50">
+
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="calendar-range" class="w-5 h-5 text-blue-600"></i>
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Seleccionar período de costeo
+                    </h3>
+                </div>
+
+                <p class="text-sm text-gray-500 mb-4">
+                    Selecciona las fechas para consultar en la base de datos las rutas registradas durante ese período.
+                </p>
+
+                <form id="formBuscarRutas" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-end">
+
+                    <div>
+                        <label for="fechaDesde" class="block text-sm font-medium text-gray-700 mb-1">
+                            Fecha inicial
+                        </label>
+                        <input
+                            type="date"
+                            id="fechaDesde"
+                            name="fechaDesde"
+                            required
+                            class="border border-gray-300 rounded-lg p-2.5 w-full bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="fechaHasta" class="block text-sm font-medium text-gray-700 mb-1">
+                            Fecha final
+                        </label>
+                        <input
+                            type="date"
+                            id="fechaHasta"
+                            name="fechaHasta"
+                            required
+                            class="border border-gray-300 rounded-lg p-2.5 w-full bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <button
+                            type="submit"
+                            id="btnBuscarRutas"
+                            class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white px-5 py-2.5 rounded-lg w-full transition"
+                        >
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            Buscar rutas
+                        </button>
+                    </div>
+
+                    <div>
+                        <button
+                            type="button"
+                            id="btnLimpiarBusqueda"
+                            class="flex items-center justify-center gap-2 bg-gray-500 hover:bg-gray-600 text-white px-5 py-2.5 rounded-lg w-full transition"
+                        >
+                            <i data-lucide="eraser" class="w-4 h-4"></i>
+                            Limpiar
+                        </button>
+                    </div>
+
+                </form>
+
+                <p id="mensajeBusqueda" class="text-sm text-gray-500 mt-4" role="status" aria-live="polite">
+                    Selecciona las fechas y presiona Buscar rutas.
+                </p>
+
+            </section>
+
+            <!-- RESULTADOS -->
+            <section>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Rutas encontradas</h3>
+                        <p id="periodoConsultado" class="text-sm text-gray-500 mt-1">
+                            No se ha consultado ningún período.
+                        </p>
+                    </div>
+
+                    <span id="totalRutas" class="text-sm bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full">
+                        0 rutas
+                    </span>
+                </div>
+
+                <!-- FILTROS ADICIONALES -->
+                <div id="contenedorFiltrosResultados" class="hidden grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+
+                    <input
+                        type="text"
+                        id="filtroRuta"
+                        placeholder="Buscar número de ruta..."
+                        class="border p-2 rounded-lg w-full"
+                    >
+
+                    <input
+                        type="text"
+                        id="filtroSucursal"
+                        placeholder="Buscar sucursal proveedor..."
+                        class="border p-2 rounded-lg w-full"
+                    >
+
+                    <input
+                        type="text"
+                        id="filtroPlaca"
+                        placeholder="Buscar placa..."
+                        class="border p-2 rounded-lg w-full"
+                    >
+
+                    <select id="filtroEstado" class="border p-2 rounded-lg w-full bg-white">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="costeado">Costeados</option>
+                    </select>
+
+                </div>
+
+                <!-- TABLA DESKTOP -->
+                <div class="overflow-x-auto border rounded-lg hidden md:block">
+                    <table class="w-full text-sm border-collapse">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3 text-left border">No. ruta</th>
+                                <th class="p-3 text-left border">Fecha</th>
+                                <th class="p-3 text-left border">Sucursal proveedor</th>
+                                <th class="p-3 text-left border">Placa</th>
+                                <th class="p-3 text-right border">Ecoplanet</th>
+                                <th class="p-3 text-right border">Tarimas Center</th>
+                                <th class="p-3 text-center border">Estado</th>
+                                <th class="p-3 text-center border">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaCosteoFletes">
+                            <tr>
+                                <td colspan="8" class="p-10 text-center text-gray-500">
+                                    <i data-lucide="calendar-search" class="w-9 h-9 mx-auto mb-3 text-gray-400"></i>
+                                    <p class="font-medium">Selecciona un período para comenzar</p>
+                                    <p class="text-xs mt-1">Las rutas aparecerán aquí después de realizar la búsqueda.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VISTA MÓVIL -->
+                <div id="listaCosteoMovil" class="space-y-3 md:hidden">
+                    <div class="border rounded-lg p-6 text-center text-gray-500">
+                        <i data-lucide="calendar-search" class="w-9 h-9 mx-auto mb-3"></i>
+                        <p class="font-medium">Selecciona un período para comenzar</p>
+                        <p class="text-sm mt-1">Las rutas aparecerán aquí.</p>
+                    </div>
+                </div>
+
+                <!-- PAGINACIÓN -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mt-5">
+                    <p id="infoPaginacion" class="text-sm text-gray-500">
+                        Esperando búsqueda.
+                    </p>
+
+                    <div class="flex gap-2">
+                        <button
+                            type="button"
+                            id="btnAnterior"
+                            disabled
+                            class="px-4 py-2 bg-gray-200 text-gray-500 rounded-lg disabled:opacity-50"
+                        >
+                            Anterior
+                        </button>
+
+                        <button
+                            type="button"
+                            id="btnSiguiente"
+                            disabled
+                            class="px-4 py-2 bg-gray-200 text-gray-500 rounded-lg disabled:opacity-50"
+                        >
+                            Siguiente
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </div>
+</main>
+
+<!-- MODAL DETALLE DEL FLETE -->
+<div
+    id="modalDetalleFlete"
+    class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[9999] px-2 py-4"
+>
+    <div class="bg-white w-full max-w-6xl rounded-xl shadow-lg max-h-[92vh] overflow-y-auto">
+
+        <div class="flex justify-between items-center p-4 border-b bg-slate-50 sticky top-0 z-10">
+            <div>
+                <h3 class="font-semibold text-lg text-slate-700">Detalle del flete</h3>
+                <p id="tituloRutaDetalle" class="text-sm text-gray-500 mt-1">Selecciona una ruta</p>
+            </div>
+
+            <button type="button" onclick="cerrarDetalleFlete()" class="text-slate-500 hover:text-red-500" aria-label="Cerrar">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-6 space-y-6">
+
+            <!-- INFORMACIÓN GENERAL -->
+            <section class="border rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-4">Información de la ruta</h4>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Número de ruta</p>
+                        <p id="detalleIdRuta" class="font-semibold">—</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Fecha</p>
+                        <p id="detalleFechaRuta" class="font-semibold">—</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Sucursal proveedor</p>
+                        <p id="detalleSucursalRuta" class="font-semibold">—</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Placa del transporte</p>
+                        <p id="detallePlacaRuta" class="font-semibold">—</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMPRAS -->
+            <section>
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="package-check" class="w-5 h-5 text-green-600"></i>
+                    <h4 class="font-semibold text-gray-800">Materiales comprados</h4>
+                </div>
+
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3 text-left border-b">Material</th>
+                                <th class="p-3 text-right border-b">Peso neto</th>
+                                <th class="p-3 text-right border-b">Precio</th>
+                                <th class="p-3 text-right border-b">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDetalleCompras">
+                            <tr>
+                                <td colspan="4" class="p-5 text-center text-gray-500">
+                                    Selecciona una ruta para consultar sus compras.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VENTAS -->
+            <section>
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="package" class="w-5 h-5 text-blue-600"></i>
+                    <h4 class="font-semibold text-gray-800">Materiales vendidos</h4>
+                </div>
+
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3 text-left border-b">Sucursal del cliente</th>
+                                <th class="p-3 text-left border-b">Material</th>
+                                <th class="p-3 text-right border-b">Peso neto</th>
+                                <th class="p-3 text-right border-b">Precio</th>
+                                <th class="p-3 text-right border-b">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDetalleVentas">
+                            <tr>
+                                <td colspan="5" class="p-5 text-center text-gray-500">
+                                    Selecciona una ruta para consultar sus ventas.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ASIGNACIÓN DEL COSTO -->
+            <section class="border rounded-lg p-4 md:p-5 bg-gray-50">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="calculator" class="w-5 h-5 text-gray-700"></i>
+                    <h4 class="font-semibold text-gray-800">Asignación del costo del flete</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="costoEcoplanet" class="block text-sm font-medium text-gray-600">
+                            Costo Ecoplanet (Q)
+                        </label>
+                        <input
+                            type="number"
+                            id="costoEcoplanet"
+                            min="0"
+                            step="0.01"
+                            placeholder="0.00"
+                            class="w-full mt-1 border p-2 rounded-lg"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="costoTarimasCenter" class="block text-sm font-medium text-gray-600">
+                            Costo Tarimas Center (Q)
+                        </label>
+                        <input
+                            type="number"
+                            id="costoTarimasCenter"
+                            min="0"
+                            step="0.01"
+                            placeholder="0.00"
+                            class="w-full mt-1 border p-2 rounded-lg"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mt-5 pt-4 border-t gap-3">
+                    <span class="font-semibold text-gray-700">Costo total del flete</span>
+                    <span id="totalCostoFlete" class="text-xl font-bold text-gray-800">Q 0.00</span>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-end gap-3 p-4 border-t bg-slate-50">
+            <button
+                type="button"
+                onclick="cerrarDetalleFlete()"
+                class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded-lg transition"
+            >
+                Cerrar
+            </button>
+
+            <button
+                type="button"
+                id="btnGuardarCosteo"
+                onclick="guardarCosteoFlete()"
+                disabled
+                class="flex items-center justify-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Guardar costeo
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let rutasCosteo = [];
+    let idRutaSeleccionada = null;
+    let paginaActual = 0;
+    const limitePorPagina = 20;
+
+    const formatoMoneda = valor =>
+        "Q " + (Number(valor) || 0).toLocaleString("es-GT", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    function mostrarMensajeBusqueda(mensaje, error = false) {
+        const elemento = document.getElementById("mensajeBusqueda");
+        elemento.textContent = mensaje;
+        elemento.className = error
+            ? "text-sm text-red-600 mt-4"
+            : "text-sm text-gray-500 mt-4";
+    }
+
+    // BÚSQUEDA POR RANGO DE FECHAS
+    document.getElementById("formBuscarRutas").addEventListener("submit", async function (evento) {
+        evento.preventDefault();
+
+        const fechaDesde = document.getElementById("fechaDesde").value;
+        const fechaHasta = document.getElementById("fechaHasta").value;
+
+        if (!fechaDesde || !fechaHasta) {
+            mostrarMensajeBusqueda("Debes seleccionar la fecha inicial y la fecha final.", true);
+            return;
+        }
+
+        if (fechaDesde > fechaHasta) {
+            mostrarMensajeBusqueda("La fecha inicial no puede ser posterior a la fecha final.", true);
+            return;
+        }
+
+        const boton = document.getElementById("btnBuscarRutas");
+        boton.disabled = true;
+        boton.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> Consultando...';
+
+        try {
+            const parametros = new URLSearchParams({
+                fechaDesde,
+                fechaHasta,
+                limite: String(limitePorPagina),
+                offset: "0"
+            });
+
+            // Este endpoint se implementará en Go.
+            const respuesta = await fetch(
+                "/Ecoplanet/CosteoFletes/Listar?" + parametros.toString(),
+                {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                }
+            );
+
+            if (!respuesta.ok) {
+                throw new Error("No fue posible consultar las rutas. Código HTTP: " + respuesta.status);
+            }
+
+            const datos = await respuesta.json();
+
+            rutasCosteo = Array.isArray(datos)
+                ? datos
+                : (Array.isArray(datos.rutas) ? datos.rutas : []);
+
+            paginaActual = 0;
+
+            document.getElementById("periodoConsultado").textContent =
+                "Período: " + fechaDesde + " al " + fechaHasta;
+
+            document.getElementById("contenedorFiltrosResultados").classList.remove("hidden");
+            document.getElementById("contenedorFiltrosResultados").classList.add("grid");
+
+            renderizarRutasCosteo();
+
+            mostrarMensajeBusqueda(
+                rutasCosteo.length
+                    ? "Consulta completada. Se encontraron " + rutasCosteo.length + " rutas."
+                    : "No se encontraron rutas para el período seleccionado."
+            );
+
+        } catch (error) {
+            console.error("Error consultando rutas para costeo:", error);
+            rutasCosteo = [];
+            renderizarRutasCosteo();
+            mostrarMensajeBusqueda(
+                "No se pudo consultar el listado. Verifica que el endpoint de Go esté implementado y disponible.",
+                true
+            );
+        } finally {
+            boton.disabled = false;
+            boton.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i> Buscar rutas';
+            if (window.lucide) lucide.createIcons();
+        }
+    });
+
+    // RENDERIZAR LISTADO
+    function renderizarRutasCosteo() {
+        const tabla = document.getElementById("tablaCosteoFletes");
+        const movil = document.getElementById("listaCosteoMovil");
+
+        const filtroRuta = (document.getElementById("filtroRuta")?.value || "").trim().toLowerCase();
+        const filtroSucursal = (document.getElementById("filtroSucursal")?.value || "").trim().toLowerCase();
+        const filtroPlaca = (document.getElementById("filtroPlaca")?.value || "").trim().toLowerCase();
+        const filtroEstado = document.getElementById("filtroEstado")?.value || "";
+
+        const filtradas = rutasCosteo.filter(ruta => {
+            const id = String(ruta.idruta ?? "");
+            const sucursal = String(ruta.sucursal_proveedor ?? ruta.nombreSucursal ?? ruta.proveedorSucursal ?? "").toLowerCase();
+            const placa = String(ruta.placaUnidad ?? "").toLowerCase();
+            const ecoplanet = Number(ruta.costo_ecoplanet || 0);
+            const tarimas = Number(ruta.costo_tarimas_center || 0);
+
+            const estado = (ecoplanet !== 0 || tarimas !== 0) ? "costeado" : "pendiente";
+
+            return id.toLowerCase().includes(filtroRuta) &&
+                sucursal.includes(filtroSucursal) &&
+                placa.includes(filtroPlaca) &&
+                (!filtroEstado || estado === filtroEstado);
+        });
+
+        const inicio = paginaActual * limitePorPagina;
+        const pagina = filtradas.slice(inicio, inicio + limitePorPagina);
+
+        const pendientes = rutasCosteo.filter(r => !(r.costeo_asignado !== undefined ? Boolean(r.costeo_asignado) : (Number(r.costo_ecoplanet || 0) > 0 || Number(r.costo_tarimas_center || 0) > 0))).length;
+        document.getElementById("totalPendientes").textContent = pendientes;
+        document.getElementById("totalCosteados").textContent = rutasCosteo.length - pendientes;
+        document.getElementById("totalRutas").textContent =
+            filtradas.length + (filtradas.length === 1 ? " ruta" : " rutas");
+
+        if (!pagina.length) {
+            tabla.innerHTML = `
+                <tr>
+                    <td colspan="8" class="p-8 text-center text-gray-500">
+                        No hay rutas que coincidan con los filtros seleccionados.
+                    </td>
+                </tr>
+            `;
+
+            movil.innerHTML = `
+                <div class="border rounded-lg p-8 text-center text-gray-500">
+                    No hay rutas que coincidan con los filtros seleccionados.
+                </div>
+            `;
+        } else {
+            tabla.innerHTML = pagina.map(ruta => crearFilaRuta(ruta)).join("");
+            movil.innerHTML = pagina.map(ruta => crearTarjetaRuta(ruta)).join("");
+        }
+
+        document.getElementById("infoPaginacion").textContent =
+            filtradas.length
+                ? `Mostrando ${inicio + 1}-${Math.min(inicio + limitePorPagina, filtradas.length)} de ${filtradas.length} rutas`
+                : "Sin resultados";
+
+        document.getElementById("btnAnterior").disabled = paginaActual <= 0;
+        document.getElementById("btnSiguiente").disabled = inicio + limitePorPagina >= filtradas.length;
+
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function escaparHTML(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caracter]);
+    }
+
+    function crearFilaRuta(ruta) {
+        const id = Number(ruta.idruta);
+        const fecha = String(ruta.fecha_ruta || "").slice(0, 10);
+        const sucursal = ruta.sucursal_proveedor ?? ruta.nombreSucursal ?? ruta.proveedorSucursal ?? "";
+        const placa = ruta.placaUnidad ?? "";
+        const costoEco = Number(ruta.costo_ecoplanet || 0);
+        const costoTarimas = Number(ruta.costo_tarimas_center || 0);
+        const costeado = ruta.costeo_asignado !== undefined ? Boolean(ruta.costeo_asignado) : (Number(ruta.costo_ecoplanet || 0) > 0 || Number(ruta.costo_tarimas_center || 0) > 0);
+        const estado = costeado ? "costeado" : "pendiente";
+
+        return `
+            <tr
+                data-idruta="${escaparHTML(id)}"
+                data-fecha="${escaparHTML(fecha)}"
+                data-sucursal="${escaparHTML(sucursal)}"
+                data-placa="${escaparHTML(placa)}"
+                data-estado="${estado}"
+                class="hover:bg-gray-50"
+            >
+                <td class="p-3 border">${escaparHTML(id)}</td>
+                <td class="p-3 border whitespace-nowrap">${escaparHTML(fecha)}</td>
+                <td class="p-3 border">${escaparHTML(sucursal)}</td>
+                <td class="p-3 border">${escaparHTML(placa)}</td>
+                <td class="p-3 border text-right whitespace-nowrap">${formatoMoneda(costoEco)}</td>
+                <td class="p-3 border text-right whitespace-nowrap">${formatoMoneda(costoTarimas)}</td>
+                <td class="p-3 border text-center">
+                    <span class="px-2 py-1 rounded-full text-xs ${costeado ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}">
+                        ${costeado ? "Costeado" : "Pendiente"}
+                    </span>
+                </td>
+                <td class="p-3 border text-center">
+                    <button
+                        type="button"
+                        onclick="abrirDetalleFlete(${id})"
+                        class="inline-flex items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg whitespace-nowrap"
+                    >
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        Ver detalle
+                    </button>
+                </td>
+            </tr>
+        `;
+    }
+
+    function crearTarjetaRuta(ruta) {
+        const id = Number(ruta.idruta);
+        const fecha = String(ruta.fecha_ruta || "").slice(0, 10);
+        const sucursal = ruta.sucursal_proveedor ?? ruta.nombreSucursal ?? ruta.proveedorSucursal ?? "";
+        const placa = ruta.placaUnidad ?? "";
+        const costeado = ruta.costeo_asignado !== undefined ? Boolean(ruta.costeo_asignado) : (Number(ruta.costo_ecoplanet || 0) > 0 || Number(ruta.costo_tarimas_center || 0) > 0);
+
+        return `
+            <article
+                data-idruta="${escaparHTML(id)}"
+                data-fecha="${escaparHTML(fecha)}"
+                data-sucursal="${escaparHTML(sucursal)}"
+                data-placa="${escaparHTML(placa)}"
+                data-estado="${costeado ? "costeado" : "pendiente"}"
+                class="border rounded-lg p-4 space-y-3"
+            >
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold">Ruta #${escaparHTML(id)}</h4>
+                    <span class="px-2 py-1 rounded-full text-xs ${costeado ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}">
+                        ${costeado ? "Costeado" : "Pendiente"}
+                    </span>
+                </div>
+                <p class="text-sm text-gray-500">${escaparHTML(fecha)}</p>
+                <p class="text-sm"><strong>Sucursal:</strong> ${escaparHTML(sucursal)}</p>
+                <p class="text-sm"><strong>Placa:</strong> ${escaparHTML(placa)}</p>
+                <div class="grid grid-cols-2 gap-2 text-sm">
+                    <div><span class="text-gray-500">Ecoplanet</span><p class="font-semibold">${formatoMoneda(ruta.costo_ecoplanet)}</p></div>
+                    <div><span class="text-gray-500">Tarimas Center</span><p class="font-semibold">${formatoMoneda(ruta.costo_tarimas_center)}</p></div>
+                </div>
+                <button
+                    type="button"
+                    onclick="abrirDetalleFlete(${id})"
+                    class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg"
+                >
+                    <i data-lucide="eye" class="w-4 h-4"></i> Ver detalle del flete
+                </button>
+            </article>
+        `;
+    }
+
+    // FILTROS DENTRO DEL PERÍODO CONSULTADO
+    ["filtroRuta", "filtroSucursal", "filtroPlaca", "filtroEstado"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+            paginaActual = 0;
+            renderizarRutasCosteo();
+        });
+        document.getElementById(id).addEventListener("change", () => {
+            paginaActual = 0;
+            renderizarRutasCosteo();
+        });
+    });
+
+    document.getElementById("btnAnterior").addEventListener("click", () => {
+        if (paginaActual > 0) {
+            paginaActual--;
+            renderizarRutasCosteo();
+        }
+    });
+
+    document.getElementById("btnSiguiente").addEventListener("click", () => {
+        paginaActual++;
+        renderizarRutasCosteo();
+    });
+
+    document.getElementById("btnLimpiarBusqueda").addEventListener("click", () => {
+        document.getElementById("formBuscarRutas").reset();
+        document.getElementById("filtroRuta").value = "";
+        document.getElementById("filtroSucursal").value = "";
+        document.getElementById("filtroPlaca").value = "";
+        document.getElementById("filtroEstado").value = "";
+
+        rutasCosteo = [];
+        paginaActual = 0;
+
+        document.getElementById("periodoConsultado").textContent = "No se ha consultado ningún período.";
+        document.getElementById("contenedorFiltrosResultados").classList.add("hidden");
+        document.getElementById("contenedorFiltrosResultados").classList.remove("grid");
+        document.getElementById("totalRutas").textContent = "0 rutas";
+        document.getElementById("totalPendientes").textContent = "0";
+        document.getElementById("totalCosteados").textContent = "0";
+        document.getElementById("infoPaginacion").textContent = "Esperando búsqueda.";
+
+        document.getElementById("tablaCosteoFletes").innerHTML = `
+            <tr>
+                <td colspan="8" class="p-10 text-center text-gray-500">
+                    <i data-lucide="calendar-search" class="w-9 h-9 mx-auto mb-3"></i>
+                    <p class="font-medium">Selecciona un período para comenzar</p>
+                    <p class="text-xs mt-1">Las rutas aparecerán aquí después de realizar la búsqueda.</p>
+                </td>
+            </tr>
+        `;
+
+        document.getElementById("listaCosteoMovil").innerHTML = `
+            <div class="border rounded-lg p-6 text-center text-gray-500">
+                Selecciona un período para consultar las rutas.
+            </div>
+        `;
+
+        mostrarMensajeBusqueda("Selecciona las fechas y presiona Buscar rutas.");
+        if (window.lucide) lucide.createIcons();
+    });
+
+    // MODAL DE DETALLE: consulta la información real de la ruta en Go.
+    async function abrirDetalleFlete(idRuta) {
+        idRutaSeleccionada = Number(idRuta);
+        const rutaListado = rutasCosteo.find(item => Number(item.idruta) === Number(idRuta));
+
+        document.getElementById("tituloRutaDetalle").textContent = "Ruta #" + idRuta;
+        document.getElementById("detalleIdRuta").textContent = idRuta;
+        document.getElementById("detalleFechaRuta").textContent = "Cargando...";
+        document.getElementById("detalleSucursalRuta").textContent = "Cargando...";
+        document.getElementById("detallePlacaRuta").textContent = "Cargando...";
+        document.getElementById("tablaDetalleCompras").innerHTML = `<tr><td colspan="4" class="p-5 text-center text-gray-500">Consultando compras...</td></tr>`;
+        document.getElementById("tablaDetalleVentas").innerHTML = `<tr><td colspan="5" class="p-5 text-center text-gray-500">Consultando ventas...</td></tr>`;
+        document.getElementById("costoEcoplanet").value = rutaListado?.costo_ecoplanet ?? "";
+        document.getElementById("costoTarimasCenter").value = rutaListado?.costo_tarimas_center ?? "";
+        document.getElementById("btnGuardarCosteo").disabled = true;
+        calcularTotalCostoFlete();
+
+        const modal = document.getElementById("modalDetalleFlete");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        if (window.lucide) lucide.createIcons();
+
+        try {
+            const respuesta = await fetch("/Ecoplanet/CosteoFletes/Detalle?idruta=" + encodeURIComponent(idRuta), {
+                method: "GET",
+                headers: { "Accept": "application/json" }
+            });
+            if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
+
+            const datos = await respuesta.json();
+            const ruta = datos.ruta || datos;
+            const compras = Array.isArray(datos.compras) ? datos.compras : [];
+            const ventas = Array.isArray(datos.ventas) ? datos.ventas : [];
+
+            document.getElementById("detalleIdRuta").textContent = ruta.idruta ?? idRuta;
+            document.getElementById("detalleFechaRuta").textContent = String(ruta.fecha_ruta || ruta.fecha || rutaListado?.fecha_ruta || "—").slice(0, 10);
+            document.getElementById("detalleSucursalRuta").textContent = ruta.sucursal_proveedor || ruta.nombreSucursal || ruta.proveedorSucursal || rutaListado?.sucursal_proveedor || "—";
+            document.getElementById("detallePlacaRuta").textContent = ruta.placaUnidad || ruta.placa || rutaListado?.placaUnidad || "—";
+
+            // Admite nombres de campos comunes de las estructuras JSON de Go.
+            const peso = item => item.cantidad ?? item.peso_neto ?? item.pesoNeto ?? item.peso ?? item.total_peso ?? 0;
+            const precio = item => item.precio ?? item.precio_unitario ?? item.precioUnitario ?? 0;
+            const total = item => item.total ?? item.total_linea ?? item.totalLinea ?? (Number(peso(item)) * Number(precio(item)));
+            const material = item => item.producto || item.material || item.nombre_material || item.nombreMaterial || item.nombre || "Material sin nombre";
+            const unidad = item => item.unidad_medida || item.unidadMedida || item.unidad || "kg";
+
+            document.getElementById("tablaDetalleCompras").innerHTML = compras.length
+                ? compras.map(item => `<tr class="hover:bg-gray-50">
+                    <td class="p-3 border-b">${escaparHTML(material(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap">${Number(peso(item)).toLocaleString("es-GT", {maximumFractionDigits: 2})} ${escaparHTML(unidad(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap">${formatoMoneda(precio(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap font-medium">${formatoMoneda(total(item))}</td>
+                </tr>`).join("")
+                : `<tr><td colspan="4" class="p-5 text-center text-gray-500">No hay materiales comprados registrados para esta ruta.</td></tr>`;
+
+            document.getElementById("tablaDetalleVentas").innerHTML = ventas.length
+                ? ventas.map(item => `<tr class="hover:bg-gray-50">
+                    <td class="p-3 border-b">${escaparHTML(item.sucursal_cliente || item.sucursalCliente || item.nombreSucursal || item.sucursal || "—")}</td>
+                    <td class="p-3 border-b">${escaparHTML(material(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap">${Number(peso(item)).toLocaleString("es-GT", {maximumFractionDigits: 2})} ${escaparHTML(unidad(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap">${formatoMoneda(precio(item))}</td>
+                    <td class="p-3 border-b text-right whitespace-nowrap font-medium">${formatoMoneda(total(item))}</td>
+                </tr>`).join("")
+                : `<tr><td colspan="5" class="p-5 text-center text-gray-500">No hay materiales vendidos registrados para esta ruta.</td></tr>`;
+
+            // Si el backend devuelve los costos guardados, estos prevalecen sobre el listado.
+            document.getElementById("costoEcoplanet").value = ruta.costo_ecoplanet ?? ruta.costoEcoplanet ?? rutaListado?.costo_ecoplanet ?? "";
+            document.getElementById("costoTarimasCenter").value = ruta.costo_tarimas_center ?? ruta.costoTarimasCenter ?? rutaListado?.costo_tarimas_center ?? "";
+            calcularTotalCostoFlete();
+            document.getElementById("btnGuardarCosteo").disabled = false;
+        } catch (error) {
+            console.error("Error cargando detalle del flete:", error);
+            document.getElementById("detalleFechaRuta").textContent = rutaListado?.fecha_ruta || "—";
+            document.getElementById("detalleSucursalRuta").textContent = rutaListado?.sucursal_proveedor || "—";
+            document.getElementById("detallePlacaRuta").textContent = rutaListado?.placaUnidad || "—";
+            document.getElementById("tablaDetalleCompras").innerHTML = `<tr><td colspan="4" class="p-5 text-center text-red-600">No fue posible cargar las compras. Verifica el endpoint de detalle.</td></tr>`;
+            document.getElementById("tablaDetalleVentas").innerHTML = `<tr><td colspan="5" class="p-5 text-center text-red-600">No fue posible cargar las ventas. Verifica el endpoint de detalle.</td></tr>`;
+            document.getElementById("btnGuardarCosteo").disabled = true;
+        }
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function cerrarDetalleFlete() {
+        const modal = document.getElementById("modalDetalleFlete");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    function calcularTotalCostoFlete() {
+        const ecoplanet = Math.max(0, Number(document.getElementById("costoEcoplanet").value) || 0);
+        const tarimas = Math.max(0, Number(document.getElementById("costoTarimasCenter").value) || 0);
+        document.getElementById("totalCostoFlete").textContent = formatoMoneda(ecoplanet + tarimas);
+    }
+
+    document.getElementById("costoEcoplanet").addEventListener("input", calcularTotalCostoFlete);
+    document.getElementById("costoTarimasCenter").addEventListener("input", calcularTotalCostoFlete);
+
+    async function guardarCosteoFlete() {
+        if (!idRutaSeleccionada) {
+            alert("Primero debes seleccionar una ruta.");
+            return;
+        }
+
+        const costoEcoplanet = Number(document.getElementById("costoEcoplanet").value);
+        const costoTarimasCenter = Number(document.getElementById("costoTarimasCenter").value);
+        if (!Number.isFinite(costoEcoplanet) || !Number.isFinite(costoTarimasCenter) || costoEcoplanet < 0 || costoTarimasCenter < 0) {
+            alert("Ingresa costos válidos, iguales o mayores a cero.");
+            return;
+        }
+
+        const boton = document.getElementById("btnGuardarCosteo");
+        const textoOriginal = boton.innerHTML;
+        boton.disabled = true;
+        boton.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> Guardando...';
+        if (window.lucide) lucide.createIcons();
+
+        try {
+            const respuesta = await fetch("/Ecoplanet/CosteoFletes/Guardar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    idruta: Number(idRutaSeleccionada),
+                    costo_ecoplanet: costoEcoplanet,
+                    costo_tarimas_center: costoTarimasCenter
+                })
+            });
+
+            let resultado = {};
+            try { resultado = await respuesta.json(); } catch (_) {}
+            if (!respuesta.ok) throw new Error(resultado.mensaje || resultado.error || ("HTTP " + respuesta.status));
+            if (resultado.ok === false || resultado.success === false) {
+                throw new Error(resultado.mensaje || resultado.error || "No se pudo guardar el costeo.");
+            }
+
+            const ruta = rutasCosteo.find(item => Number(item.idruta) === Number(idRutaSeleccionada));
+            if (ruta) {
+                ruta.costo_ecoplanet = costoEcoplanet;
+                ruta.costo_tarimas_center = costoTarimasCenter;
+                ruta.costeo_asignado = true;
+            }
+            renderizarRutasCosteo();
+            cerrarDetalleFlete();
+            mostrarMensajeBusqueda("El costeo de la ruta #" + idRutaSeleccionada + " se guardó correctamente.");
+        } catch (error) {
+            console.error("Error guardando costeo:", error);
+            alert("No se pudo guardar el costeo. " + (error.message || "Verifica que exista el endpoint POST /Ecoplanet/CosteoFletes/Guardar."));
+        } finally {
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+            if (window.lucide) lucide.createIcons();
+        }
+    }
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+{{end}}

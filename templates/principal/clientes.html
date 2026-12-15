@@ -1,0 +1,487 @@
+{{define "content"}}
+
+<main class="flex-1 px-4 sm:px-6 py-6">
+
+<div class="max-w-7xl mx-auto">
+<div class="panel p-4 sm:p-6">
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+<h2 class="text-xl sm:text-2xl font-bold text-slate-800">
+Clientes
+</h2>
+
+<div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+
+<input 
+type="text"
+id="buscarCliente"
+placeholder="Buscar cliente..."
+class="w-full sm:w-64 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+onkeyup="filtrarClientes()"
+>
+
+<button onclick="abrirModalCliente()"
+class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 whitespace-nowrap">
++ Nuevo Cliente
+</button>
+
+</div>
+</div>
+
+<div class="overflow-x-auto">
+<table id="tablaClientes" class="min-w-full text-sm border border-slate-200 rounded-lg">
+
+<thead class="bg-slate-100">
+<tr>
+<th class="p-3 text-left">ID</th>
+<th class="p-3 text-left">Cliente</th>
+<th class="p-3 text-left">Estado</th>
+<th class="p-3 text-center">Acciones</th>
+</tr>
+</thead>
+
+<tbody>
+{{range .clientes}}
+<tr class="border-t hover:bg-slate-50">
+
+<td class="p-3">{{.Id}}</td>
+<td class="p-3 font-medium">{{.Nombre}}</td>
+
+<td class="p-3">
+{{if eq .Estado "activo"}}
+<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
+Activo
+</span>
+{{else}}
+<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">
+Inactivo
+</span>
+{{end}}
+</td>
+
+<td class="p-3">
+<div class="flex gap-2 justify-center">
+
+<button 
+onclick="editarCliente('{{.Id}}','{{.Nombre}}','{{.Estado}}')"
+class="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded">
+<i data-lucide="pencil" class="w-4 h-4"></i>
+</button>
+
+<button 
+onclick="verSucursalesCliente('{{.Id}}','{{.Nombre}}')"
+class="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded">
+<i data-lucide="building" class="w-4 h-4"></i>
+</button>
+
+</div>
+</td>
+
+</tr>
+{{end}}
+</tbody>
+
+</table>
+</div>
+
+</div>
+</div>
+
+</main>
+
+
+<!-- MODAL CLIENTE -->
+<div id="modalCliente" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+<div class="bg-white w-full max-w-lg rounded-lg shadow-lg">
+
+<div class="flex justify-between items-center border-b px-4 py-2">
+<h3 class="font-semibold" id="tituloModalCliente">Nuevo Cliente</h3>
+<button onclick="cerrarModalCliente()">✕</button>
+</div>
+
+<form method="POST" id="formCliente">
+
+<input type="hidden" name="id" id="idCliente">
+
+<div class="p-4 space-y-3">
+<input id="nombreClienteInput" name="nombre" placeholder="Nombre cliente" class="w-full border p-2 rounded">
+
+<select id="estadoCliente" name="estado" class="w-full border p-2 rounded">
+<option value="activo">Activo</option>
+<option value="inactivo">Inactivo</option>
+</select>
+</div>
+
+<div class="flex justify-end gap-2 p-4 border-t">
+<button type="button" onclick="cerrarModalCliente()" class="px-4 py-2 bg-gray-300 rounded">
+Cancelar
+</button>
+
+<button type="submit" class="px-4 py-2 bg-green-600 text-white rounded">
+Guardar
+</button>
+</div>
+
+</form>
+</div>
+</div>
+
+
+<!-- MODAL SUCURSALES -->
+<div id="modalSucursales" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-2 sm:p-4">
+
+<div class="bg-white w-full max-w-6xl h-[90vh] rounded-lg shadow-lg flex flex-col">
+
+<div class="flex justify-between items-center border-b px-3 sm:px-4 py-2">
+<h3 class="font-semibold text-sm sm:text-base">
+Sucursales - <span id="nombreCliente"></span>
+</h3>
+<button onclick="cerrarModalSucursales()">✕</button>
+</div>
+
+<div class="p-2 sm:p-4 flex-1 overflow-auto">
+
+<div class="overflow-x-auto">
+
+<table class="min-w-[700px] w-full text-sm border">
+<thead class="bg-gray-100">
+<tr>
+<th class="p-2 text-left">Sucursal</th>
+<th class="p-2 text-left">Dirección fiscal</th>
+<th class="p-2 text-left">Dirección carga</th>
+<th class="p-2 text-center">Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaSucursales"></tbody>
+
+</table>
+
+</div>
+
+<div class="flex flex-wrap gap-2 mt-4">
+<button onclick="abrirNuevaSucursal()" 
+class="bg-green-600 text-white px-3 py-2 rounded text-sm">
+Nueva
+</button>
+</div>
+
+</div>
+
+</div>
+</div>
+
+
+<!-- MODAL NUEVA SUCURSAL -->
+<div id="modalNuevaSucursal" class="fixed inset-0 bg-black/60 hidden z-[60] flex items-center justify-center">
+
+<div class="bg-white w-full max-w-3xl rounded-lg shadow-lg">
+
+<div class="flex justify-between items-center border-b px-4 py-2">
+<h3 class="font-semibold">Nueva Sucursal</h3>
+<button onclick="cerrarNuevaSucursal()">✕</button>
+</div>
+
+<form id="formSucursal">
+
+<input type="hidden" name="idCliente" id="idClienteSucursal">
+
+<div class="grid grid-cols-2 gap-3 p-4">
+
+<input id="sucursal" name="sucursal" placeholder="Sucursal" class="border p-2 rounded">
+<input id="direccionFiscal" name="direccionFiscal" placeholder="Dirección fiscal" class="border p-2 rounded">
+<input id="direccionCarga" name="direccionCarga" placeholder="Dirección carga" class="border p-2 rounded">
+<input id="correo" name="correo" placeholder="Correo" class="border p-2 rounded">
+<input id="telefono" name="telefono" placeholder="Teléfono" class="border p-2 rounded">
+<input id="nit" name="nit" placeholder="NIT" class="border p-2 rounded">
+<input id="contacto" name="contacto" placeholder="Contacto" class="border p-2 rounded">
+<input id="diasCredito" name="diasCredito" placeholder="Días crédito" class="border p-2 rounded">
+<input id="banco" name="banco" placeholder="Banco" class="border p-2 rounded">
+<input id="cuenta" name="cuenta" placeholder="Cuenta banco" class="border p-2 rounded">
+
+</div>
+
+<div class="flex justify-end gap-2 p-4 border-t">
+<button type="button" onclick="cerrarNuevaSucursal()" class="px-4 py-2 bg-gray-300 rounded">
+Cancelar
+</button>
+
+<button type="submit" class="px-4 py-2 bg-green-600 text-white rounded">
+Guardar
+</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+
+<script>
+
+let clienteActual = 0;
+
+/* CLIENTE */
+
+function abrirModalCliente(){
+document.getElementById("tituloModalCliente").innerText = "Nuevo Cliente";
+document.getElementById("formCliente").action = "/Ecoplanet/Cliente/Crear";
+
+document.getElementById("idCliente").value = "";
+document.getElementById("nombreClienteInput").value = "";
+document.getElementById("estadoCliente").value = "activo";
+
+document.getElementById("modalCliente").classList.remove("hidden");
+}
+
+function cerrarModalCliente(){
+document.getElementById("modalCliente").classList.add("hidden");
+}
+
+function editarCliente(id,nombre,estado){
+document.getElementById("tituloModalCliente").innerText = "Editar Cliente";
+document.getElementById("formCliente").action = "/Ecoplanet/Cliente/Editar";
+
+document.getElementById("idCliente").value = id;
+document.getElementById("nombreClienteInput").value = nombre;
+document.getElementById("estadoCliente").value = estado;
+
+document.getElementById("modalCliente").classList.remove("hidden");
+}
+
+
+/* SUCURSALES */
+
+function verSucursalesCliente(id, nombre){
+clienteActual = id;
+
+document.getElementById("nombreCliente").innerText = nombre;
+document.getElementById("modalSucursales").classList.remove("hidden");
+
+cargarSucursales(id);
+}
+
+function cerrarModalSucursales(){
+document.getElementById("modalSucursales").classList.add("hidden");
+}
+
+function abrirNuevaSucursal(){
+
+if(!clienteActual){
+alert("Seleccione un cliente primero");
+return;
+}
+
+document.getElementById("formSucursal").reset();
+
+document.getElementById("idClienteSucursal").value = clienteActual;
+
+document.querySelector("#modalNuevaSucursal h3").innerText = "Nueva Sucursal";
+document.querySelector("#formSucursal button[type='submit']").innerText = "Guardar";
+
+document.getElementById("modalNuevaSucursal").classList.remove("hidden");
+}
+
+function cerrarNuevaSucursal(){
+
+document.getElementById("modalNuevaSucursal").classList.add("hidden");
+
+document.getElementById("formSucursal").reset();
+
+const inputId = document.getElementById("idSucursal");
+if(inputId) inputId.remove();
+
+document.querySelector("#modalNuevaSucursal h3").innerText = "Nueva Sucursal";
+
+document.querySelector("#formSucursal button[type='submit']").innerText = "Guardar";
+
+}
+
+function cargarSucursales(id){
+
+document.getElementById("tablaSucursales").innerHTML = "";
+
+fetch("/Ecoplanet/Cliente/Sucursales/Listar?id="+id)
+.then(res => res.json())
+.then(data => {
+
+let html = "";
+
+if(data.length === 0){
+html = `
+<tr>
+<td colspan="4" class="text-center p-4 text-gray-500">
+No hay sucursales registradas
+</td>
+</tr>
+`;
+}else{
+
+data.forEach(s => {
+html += `
+<tr class="border-t">
+
+<td class="p-2">${s.nombre}</td>
+<td class="p-2">${s.direccionFiscal}</td>
+<td class="p-2">${s.direccionCarga}</td>
+
+<td class="p-2 text-center">
+<button onclick="editarSucursal('${s.id || s.ID || s.Id}')"
+class="bg-yellow-500 text-white px-2 py-1 rounded">
+Editar
+</button>
+</td>
+
+</tr>
+`;
+});
+
+}
+
+document.getElementById("tablaSucursales").innerHTML = html;
+
+});
+}
+
+
+
+function filtrarClientes(){
+let input = document.getElementById("buscarCliente").value.toLowerCase();
+let filas = document.querySelectorAll("#tablaClientes tbody tr");
+
+filas.forEach(fila => {
+let texto = fila.textContent.toLowerCase();
+fila.style.display = texto.includes(input) ? "" : "none";
+});
+}
+
+function editarSucursal(id){
+
+console.log("ID ENVIADO:", id);
+
+document.querySelector("#modalNuevaSucursal h3").innerText = "Editar Sucursal";
+
+document.getElementById("idClienteSucursal").value = clienteActual;
+
+let inputId = document.getElementById("idSucursal");
+
+if(!inputId){
+inputId = document.createElement("input");
+inputId.type = "hidden";
+inputId.name = "idSucursal";
+inputId.id = "idSucursal";
+document.getElementById("formSucursal").appendChild(inputId);
+}
+
+inputId.value = id;
+
+const formData = new FormData();
+formData.append("idSucursal", id);
+
+fetch("/Ecoplanet/Cliente/Sucursal/Obtener", {
+method: "POST",
+body: formData
+})
+.then(res => {
+if (!res.ok) {
+return res.text().then(text => {
+throw new Error(text);
+});
+}
+return res.json();
+})
+.then(data => {
+
+console.log("DATA RECIBIDA:", data);
+
+document.querySelector("#formSucursal button[type='submit']").innerText = "Actualizar";
+
+document.getElementById("sucursal").value = data.Nombre || "";
+document.getElementById("direccionFiscal").value = data.DireccionFiscal || "";
+document.getElementById("direccionCarga").value = data.DireccionCarga || "";
+document.getElementById("correo").value = data.Correo || "";
+document.getElementById("telefono").value = data.Telefono || "";
+document.getElementById("nit").value = data.Nit || "";
+document.getElementById("contacto").value = data.Contacto || "";
+document.getElementById("diasCredito").value = data.DiasCredito || "";
+document.getElementById("banco").value = data.Banco || "";
+document.getElementById("cuenta").value = data.Cuenta || "";
+
+document.getElementById("modalNuevaSucursal").classList.remove("hidden");
+
+})
+.catch(err => {
+console.error("ERROR COMPLETO:", err);
+alert("Error al obtener datos de sucursal: " + err.message);
+});
+
+}
+
+
+document.getElementById("formSucursal").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+const sucursal = document.getElementById("sucursal").value.trim();
+
+if(!sucursal){
+alert("Ingrese nombre de sucursal");
+return;
+}
+
+const formData = new FormData(this);
+
+const idSucursal = document.getElementById("idSucursal")?.value;
+
+const url = idSucursal 
+? "/Ecoplanet/Cliente/Sucursal/Editar"
+: "/Ecoplanet/Cliente/Sucursal/Crear";
+
+const btn = document.querySelector("#formSucursal button[type='submit']");
+btn.disabled = true;
+
+fetch(url, {
+method: "POST",
+body: formData
+})
+.then(res => res.text())
+.then(() => {
+
+btn.disabled = false;
+
+cerrarNuevaSucursal();
+cargarSucursales(clienteActual);
+
+const mensaje = document.createElement("div");
+mensaje.innerText = "Sucursal guardada correctamente";
+mensaje.style.position = "fixed";
+mensaje.style.top = "20px";
+mensaje.style.right = "20px";
+mensaje.style.background = "#16a34a";
+mensaje.style.color = "white";
+mensaje.style.padding = "10px 20px";
+mensaje.style.borderRadius = "8px";
+mensaje.style.boxShadow = "0 4px 6px rgba(0,0,0,0.2)";
+mensaje.style.zIndex = "9999";
+
+document.body.appendChild(mensaje);
+
+setTimeout(() => {
+mensaje.remove();
+}, 3000);
+
+})
+.catch(err => {
+
+btn.disabled = false;
+
+console.error(err);
+alert("Error al guardar sucursal");
+
+});
+
+});
+</script>
+
+{{end}}

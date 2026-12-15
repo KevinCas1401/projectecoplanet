@@ -1,0 +1,458 @@
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+
+<div class="w-full">
+<div class="panel p-4 md:p-6 text-black">
+
+<!-- HEADER -->
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+    <h2 class="text-xl md:text-2xl font-bold">Vehículos Registrados</h2>
+
+    <button onclick="openModalVehiculo('add')"
+    class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow-md transition w-full md:w-auto">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        Nuevo Vehículo
+    </button>
+</div>
+
+<!-- FILTROS -->
+<div class="flex flex-col md:flex-row flex-wrap gap-3 mb-4">
+
+    <input type="text" id="filtroPlaca"
+    placeholder="Buscar por placa..."
+    class="border p-2 rounded-lg w-full md:w-auto">
+
+    <button onclick="limpiarFiltroVehiculo()"
+    class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+        Limpiar
+    </button>
+
+</div>
+
+<!-- TABLA DESKTOP -->
+<div class="hidden md:block overflow-x-auto">
+<table class="w-full text-sm border">
+
+<thead class="bg-gray-100">
+<tr>
+<th class="p-2">Placa</th>
+<th class="p-2">Marca</th>
+<th class="p-2">Tonelaje</th>
+<th class="p-2">Tipo</th>
+<th class="p-2">Estado</th>
+<th class="p-2">Acciones</th>
+</tr>
+</thead>
+
+<tbody id="tablaVehiculos">
+{{range .vehiculos}}
+<tr class="border-t" data-id="{{.Id}}">
+<td class="p-2">{{.Placa}}</td>
+<td class="p-2">{{.Marca}}</td>
+<td class="p-2">{{.Tonelaje}}</td>
+<td class="p-2">{{.Tipo}}</td>
+<td class="p-2">
+<span class="{{if eq .Estado "activo"}}text-green-600{{else}}text-red-600{{end}} font-semibold">
+{{.Estado}}
+</span>
+</td>
+
+<td class="p-2 text-center">
+<div class="flex justify-center gap-2">
+
+<button onclick="openModalVehiculo('edit', this)"
+class="bg-blue-500 text-white px-2 py-1 rounded">
+<i data-lucide="edit" class="w-4 h-4"></i>
+</button>
+
+</div>
+</td>
+</tr>
+{{end}}
+</tbody>
+
+</table>
+</div>
+
+<!-- MOBILE -->
+<div class="space-y-3 md:hidden">
+
+{{range .vehiculos}}
+<div class="border rounded-lg p-3 shadow-sm space-y-2">
+
+<div><b>Placa:</b> {{.Placa}}</div>
+<div><b>Marca:</b> {{.Marca}}</div>
+<div><b>Tonelaje:</b> {{.Tonelaje}}</div>
+<div><b>Tipo:</b> {{.Tipo}}</div>
+
+<div>
+<b>Estado:</b> 
+<span class="{{if eq .Estado "activo"}}text-green-600{{else}}text-red-600{{end}} font-semibold">
+{{.Estado}}
+</span>
+</div>
+
+<div class="flex gap-2 pt-2">
+
+<button onclick="openModalVehiculo('edit', this)"
+class="flex-1 flex items-center justify-center gap-1 bg-blue-500 text-white px-2 py-2 rounded">
+<i data-lucide="edit" class="w-4 h-4"></i>
+Editar
+</button>
+
+</div>
+
+</div>
+{{end}}
+
+</div>
+
+</div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div id="vehiculoModal"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-2xl rounded-xl shadow-lg max-h-[90vh] overflow-y-auto">
+
+<div class="flex justify-between items-center p-4 border-b bg-slate-50">
+<h3 id="modalTitleVehiculo" class="font-semibold text-lg text-slate-700">Nuevo Vehículo</h3>
+<button onclick="closeModalVehiculo()" class="text-slate-500 hover:text-red-500">
+<i data-lucide="x"></i>
+</button>
+</div>
+
+<form id="vehiculoForm" method="POST">
+
+<input type="hidden" id="idVehiculo" name="idVehiculo"/>
+
+<div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+<div>
+<label class="text-sm text-slate-600">Placa</label>
+<input type="text" id="placa" name="placa" required class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">Marca</label>
+<input type="text" id="marca" name="marca" required class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">Color</label>
+<input type="text" id="color" name="color" class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">Modelo</label>
+<input type="text" id="modelo" name="modelo" class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">Tipo</label>
+<select id="tipo" name="tipo" class="w-full mt-1 border p-2 rounded-lg">
+<option value="propio">Propio</option>
+<option value="tercerizado">Tercerizado</option>
+</select>
+</div>
+
+<div>
+
+<label class="text-sm text-slate-600">Tonelaje</label>
+<input type="number" step="0.1" id="tonelaje" name="tonelaje" class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">No. Tarjeta</label>
+<input type="text" id="noTarjetaCirculacion" name="noTarjetaCirculacion" class="w-full mt-1 border p-2 rounded-lg">
+
+<label class="text-sm text-slate-600">Estado</label>
+<select id="estado" name="estado" class="w-full mt-1 border p-2 rounded-lg">
+<option value="activo">Activo</option>
+<option value="inactivo">Inactivo</option>
+</select>
+
+<label class="text-sm text-slate-600">Observaciones</label>
+<textarea id="observaciones" name="observaciones" class="w-full mt-1 border p-2 rounded-lg"></textarea>
+
+</div>
+
+</div>
+
+<div class="flex flex-col md:flex-row justify-end gap-3 p-4 border-t bg-slate-50">
+
+<button type="button" onclick="closeModalVehiculo()"
+class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+<i data-lucide="x" class="w-4 h-4"></i>
+Cancelar
+</button>
+
+<button
+type="button"
+onclick="guardarVehiculo()"
+class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white shadow-md">
+
+<i data-lucide="save" class="w-4 h-4"></i>
+Guardar
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+<div id="modalAutorizarVehiculo"
+class="fixed inset-0 hidden z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+
+        <div class="bg-blue-600 text-white px-6 py-5">
+            <h2 class="text-xl font-bold">
+                Autorización requerida
+            </h2>
+
+            <p class="text-blue-100 text-sm mt-1">
+                Ingrese un usuario administrador.
+            </p>
+        </div>
+
+        <div class="p-6 space-y-5">
+
+            <div>
+                <label class="block mb-2 font-semibold">
+                    Usuario
+                </label>
+
+                <input
+                    id="usuarioVehiculo"
+                    type="text"
+                    class="w-full border rounded-xl px-4 py-3">
+            </div>
+
+            <div>
+    <label class="block mb-2 font-semibold">
+        Contraseña
+    </label>
+
+    <input
+        id="passwordVehiculo"
+        type="password"
+        class="w-full border rounded-xl px-4 py-3">
+</div>
+
+<div id="mensajeAutorizarVehiculo"
+class="hidden rounded-lg p-3 text-sm font-medium"></div>
+
+        </div>
+
+        <div class="border-t bg-slate-50 px-6 py-4 flex justify-end gap-3">
+
+            
+            <button
+                type="button"
+                onclick="cerrarAutorizarVehiculo()"
+                class="px-5 py-2 rounded-xl border">
+
+                Cancelar
+
+            </button>
+
+            <button
+                type="button"
+                onclick="editarVehiculo()"
+                class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white">
+
+                Aceptar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const vehiculoModal = document.getElementById("vehiculoModal");
+
+// ABRIR MODAL
+async function openModalVehiculo(modo, btn = null) {
+
+    const form = document.getElementById("vehiculoForm");
+    form.reset();
+
+    try {
+
+        if(modo === "edit"){
+
+            const fila = btn.closest("tr");
+            const id = fila.dataset.id;
+
+            document.getElementById("idVehiculo").value = id;
+
+            // 🔥 FETCH SEGURO
+            const res = await fetch(`/Ecoplanet/Vehiculos/Obtener?id=${id}`);
+
+            if(!res.ok){
+                alert("Error al obtener vehículo");
+                return;
+            }
+
+            const data = await res.json();
+
+            // 🔥 LLENAR TODO
+            document.getElementById("placa").value = data.Placa || "";
+            document.getElementById("marca").value = data.Marca || "";
+            document.getElementById("tonelaje").value = data.Tonelaje || "";
+            document.getElementById("tipo").value = data.Tipo || "";
+            document.getElementById("estado").value = data.Estado || "";
+            document.getElementById("color").value = data.Color || "";
+            document.getElementById("modelo").value = data.Modelo || "";
+            document.getElementById("noTarjetaCirculacion").value = data.Tarjeta || "";
+            document.getElementById("observaciones").value = data.Observaciones || "";
+
+            form.action = "/Ecoplanet/Vehiculos/EditarVehiculo_post";
+            document.getElementById("modalTitleVehiculo").innerText = "Editar Vehículo";
+
+        } else {
+
+            form.action = "/Ecoplanet/Vehiculos/NuevoVehiculo_post";
+            document.getElementById("modalTitleVehiculo").innerText = "Nuevo Vehículo";
+        }
+
+        vehiculoModal.classList.remove("hidden");
+
+    } catch (error) {
+        console.error(error);
+        alert("Error inesperado");
+    }
+}
+
+// CERRAR MODAL
+function closeModalVehiculo(){
+    vehiculoModal.classList.add("hidden");
+}
+
+// FILTRO
+document.getElementById("filtroPlaca").addEventListener("input", function(){
+    let filtro = this.value.toLowerCase();
+
+    document.querySelectorAll("#tablaVehiculos tr").forEach(fila=>{
+        let placa = fila.children[0].textContent.toLowerCase();
+        fila.style.display = placa.includes(filtro) ? "" : "none";
+    });
+});
+
+// LIMPIAR FILTRO
+function limpiarFiltroVehiculo(){
+    document.getElementById("filtroPlaca").value = "";
+    document.getElementById("filtroPlaca").dispatchEvent(new Event("input"));
+}
+
+function cerrarAutorizarVehiculo(){
+
+    document.getElementById("modalAutorizarVehiculo")
+        .classList.add("hidden");
+
+}
+
+function guardarVehiculo(){
+
+    const form = document.getElementById("vehiculoForm");
+
+    if(form.action.includes("NuevoVehiculo_post")){
+        form.submit();
+        return;
+    }
+
+    document.getElementById("usuarioVehiculo").value = "";
+    document.getElementById("passwordVehiculo").value = "";
+
+    const mensaje = document.getElementById("mensajeAutorizarVehiculo");
+    mensaje.classList.add("hidden");
+    mensaje.innerHTML = "";
+
+    document.getElementById("modalAutorizarVehiculo")
+        .classList.remove("hidden");
+
+}
+
+function editarVehiculo(){
+
+    const form = document.getElementById("vehiculoForm");
+
+    const datos = new FormData(form);
+
+    datos.append(
+        "usuario",
+        document.getElementById("usuarioVehiculo").value
+    );
+
+    datos.append(
+        "password",
+        document.getElementById("passwordVehiculo").value
+    );
+
+    fetch("/Ecoplanet/Vehiculos/EditarVehiculo_post",{
+        method:"POST",
+        body:datos
+    })
+    .then(r => r.json())
+    .then(data => {
+
+        if(!data.ok){
+
+            mostrarMensajeVehiculo(data.mensaje,"error");
+
+            document.getElementById("passwordVehiculo").value = "";
+            document.getElementById("passwordVehiculo").focus();
+
+            return;
+        }
+
+        mostrarMensajeVehiculo(data.mensaje,"success");
+
+        setTimeout(()=>{
+
+            cerrarAutorizarVehiculo();
+            closeModalVehiculo();
+
+            location.reload();
+
+        },1000);
+
+    })
+    .catch(err=>{
+
+        console.error(err);
+
+        mostrarMensajeVehiculo(
+            "Ocurrió un error al actualizar el vehículo.",
+            "error"
+        );
+
+    });
+
+}
+function mostrarMensajeVehiculo(mensaje, tipo){
+
+    const div = document.getElementById("mensajeAutorizarVehiculo");
+
+    div.classList.remove(
+        "hidden",
+        "bg-red-100",
+        "text-red-700",
+        "bg-green-100",
+        "text-green-700"
+    );
+
+    if(tipo === "error"){
+        div.classList.add("bg-red-100","text-red-700");
+    }else{
+        div.classList.add("bg-green-100","text-green-700");
+    }
+
+    div.innerHTML = mensaje;
+
+}
+</script>
+
+{{end}}

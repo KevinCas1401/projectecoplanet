@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Sistema | Ecoplanet</title>
+
+<!-- BLOQUEAR CACHE -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(120deg,#e0f2fe,#dbeafe);
+padding:15px;
+}
+
+/* formas fondo */
+body::before{
+content:"";
+position:absolute;
+width:400px;
+height:400px;
+background:#38bdf8;
+border-radius:50%;
+top:-120px;
+left:-120px;
+opacity:0.18;
+}
+
+body::after{
+content:"";
+position:absolute;
+width:300px;
+height:300px;
+background:#0ea5e9;
+border-radius:50%;
+bottom:-100px;
+right:-100px;
+opacity:0.18;
+}
+
+.login-wrapper{
+width:100%;
+max-width:850px;
+display:flex;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+background:white;
+position:relative;
+z-index:2;
+}
+
+.login-left{
+flex:1;
+background:white;
+padding:45px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.login-left h2{
+font-weight:600;
+margin-bottom:5px;
+}
+
+.login-left p{
+color:#64748b;
+font-size:14px;
+margin-bottom:25px;
+}
+
+.back-link{
+font-size:13px;
+margin-bottom:20px;
+display:flex;
+align-items:center;
+gap:6px;
+color:#0284c7;
+text-decoration:none;
+font-weight:500;
+}
+
+.form-group{
+margin-bottom:18px;
+position:relative;
+}
+
+.form-group input{
+width:100%;
+padding:14px 40px;
+border:none;
+border-bottom:1px solid #e5e7eb;
+outline:none;
+font-size:16px;
+}
+
+.icon{
+position:absolute;
+left:5px;
+top:12px;
+color:#64748b;
+}
+
+.login-btn{
+margin-top:15px;
+padding:14px;
+border:none;
+border-radius:25px;
+background:#0ea5e9;
+color:white;
+cursor:pointer;
+font-weight:500;
+transition:0.2s;
+font-size:16px;
+}
+
+.login-btn:hover{
+background:#0284c7;
+}
+
+.login-right{
+flex:1;
+background:linear-gradient(135deg,#0ea5e9,#0369a1);
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:40px;
+}
+
+.login-right img{
+height:70px;
+margin-bottom:15px;
+}
+
+.login-right h2{
+font-size:26px;
+margin-bottom:10px;
+}
+
+.login-right p{
+font-size:14px;
+opacity:0.9;
+max-width:260px;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+
+.login-wrapper{
+flex-direction:column;
+border-radius:16px;
+}
+
+.login-right{
+order:-1;
+padding:25px 20px;
+}
+
+.login-right img{
+height:55px;
+}
+
+.login-right h2{
+font-size:20px;
+}
+
+.login-right p{
+font-size:13px;
+}
+
+.login-left{
+padding:25px 20px;
+}
+
+.back-link{
+margin-bottom:15px;
+}
+
+.login-left h2{
+font-size:20px;
+}
+
+.form-group input{
+font-size:16px;
+padding:14px 38px;
+}
+
+.login-btn{
+width:100%;
+}
+
+}
+
+/* ===== MOBILE PEQUEÑO ===== */
+@media(max-width:420px){
+
+.login-right{
+padding:20px 15px;
+}
+
+.login-left{
+padding:20px 15px;
+}
+
+.login-right p{
+display:none;
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+<div class="login-left">
+
+<a href="/Inicio" class="back-link">
+<i data-lucide="arrow-left"></i>
+Volver al sitio web
+</a>
+
+<h2>Sistema Ecoplanet</h2>
+<p>Accede al sistema de gestión</p>
+
+<form action="/Ecoplanet-post" method="POST" autocomplete="off">
+
+<div class="form-group">
+<i data-lucide="user" class="icon"></i>
+<input type="text" name="usuario" placeholder="Usuario" required autocomplete="off">
+</div>
+
+<div class="form-group">
+<i data-lucide="lock" class="icon"></i>
+<input type="password" name="password" placeholder="Contraseña" required autocomplete="new-password">
+</div>
+
+<button class="login-btn">
+Iniciar sesión
+</button>
+
+</form>
+    
+</div>
+
+<div class="login-right">
+
+<img src="/public/img/ecoplanetlogo.png">
+
+<h2>Gestión Ambiental Inteligente</h2>
+
+<p>
+Administra reportes, controla materiales y gestiona
+la información ambiental desde un solo sistema.
+</p>
+
+</div>
+
+</div>
+
+<script>
+lucide.createIcons();
+
+/* FORZAR LIMPIEZA AL REGRESAR */
+window.onload = function() {
+    if (window.history && window.history.pushState) {
+        window.history.pushState('', null, window.location.href);
+        window.onpopstate = function() {
+            window.location.reload();
+        };
+    }
+};
+</script>
+
+</body>
+</html>

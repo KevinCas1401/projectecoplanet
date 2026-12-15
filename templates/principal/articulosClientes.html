@@ -1,0 +1,946 @@
+{{define "content"}}
+
+<main class="flex-1 px-3 md:px-6 py-6">
+
+<div class="w-full">
+<div class="panel p-4 md:p-6 text-black">
+
+<!-- HEADER -->
+<div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+    <div>
+        <h2 class="text-xl md:text-2xl font-bold">
+            Asignación de Productos Clientes
+        </h2>
+
+        <p class="text-slate-500 text-sm mt-1">
+            Gestión de artículos asignados por cliente y sucursal
+        </p>
+    </div>
+
+</div>
+
+<!-- FILTROS -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+
+    <div>
+        <label class="text-sm text-slate-600">
+            Cliente
+        </label>
+
+        <select
+        id="cliente"
+        name="cliente"
+        class="w-full mt-1 border p-2 rounded-lg"
+        >
+            <option value="">-- Seleccionar Cliente --</option>
+
+            {{range .clientes}}
+            <option value="{{.Id}}">
+                {{.Nombre}}
+            </option>
+            {{end}}
+        </select>
+    </div>
+
+    <div>
+        <label class="text-sm text-slate-600">
+            Sucursal
+        </label>
+
+        <select
+        id="sucursal"
+        name="sucursal"
+        disabled
+        class="w-full mt-1 border p-2 rounded-lg"
+        >
+            <option value="">-- Seleccionar Sucursal --</option>
+        </select>
+    </div>
+
+</div>
+
+<!-- CONTENIDO -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+    <!-- PRODUCTOS DISPONIBLES -->
+    <div class="border rounded-xl bg-white shadow-sm relative overflow-hidden">
+
+        <div id="bloqueoProductos"
+        class="absolute inset-0 bg-white/70 hidden z-10"></div>
+
+        <div class="p-4 border-b bg-slate-50">
+
+            <h3 class="font-semibold text-slate-700">
+                Productos Disponibles
+            </h3>
+
+        </div>
+
+        <div class="p-4">
+
+            <input
+            type="text"
+            placeholder="Buscar productos..."
+            oninput="filtrarTabla('tablaDisponibles', this.value)"
+            class="border p-2 rounded-lg w-full mb-4"
+            >
+
+            <!-- TABLA -->
+            <div class="overflow-x-auto hidden md:block">
+
+                <table id="tablaDisponibles"
+                class="w-full text-sm border">
+
+                    <thead class="bg-gray-100">
+
+                        <tr>
+                            <th class="p-2 text-center">Sel</th>
+                            <th class="p-2">Nombre</th>
+                            <th class="p-2">Categoría</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaDisponiblesBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <!-- MOBILE -->
+            <div id="productosDisponiblesMobile"
+            class="space-y-3 md:hidden"></div>
+
+            <button
+            type="button"
+            onclick="asignarProductos()"
+            class="mt-4 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg shadow-md transition w-full"
+            >
+                ♻️ Asignar Seleccionados
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- PRODUCTOS ASIGNADOS -->
+    <div class="border rounded-xl bg-white shadow-sm overflow-hidden">
+
+        <div class="p-4 border-b bg-slate-50">
+
+            <h3 class="font-semibold text-slate-700">
+                Productos Asignados
+            </h3>
+
+        </div>
+
+        <div class="p-4">
+
+            <input
+            type="text"
+            placeholder="Buscar productos asignados..."
+            oninput="filtrarTabla('tablaAsignados', this.value)"
+            class="border p-2 rounded-lg w-full mb-4"
+            >
+
+            <!-- TABLA -->
+            <div class="overflow-x-auto hidden md:block">
+
+                <table id="tablaAsignados"
+                class="w-full text-sm border">
+
+                    <thead class="bg-gray-100">
+
+                        <tr>
+                            <th class="p-2">Código</th>
+                            <th class="p-2">Nombre</th>
+                            <th class="p-2">Alias</th>
+                            <th class="p-2">Unidad</th>
+                            <th class="p-2">Precio</th>
+                            <th class="p-2">Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaAsignadosBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <!-- MOBILE -->
+            <div id="productosAsignadosMobile"
+            class="space-y-3 md:hidden"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+</div>
+
+</main>
+
+<!-- MODAL EDITAR -->
+<div id="modalEditar"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-2xl rounded-xl shadow-lg max-h-[90vh] overflow-y-auto">
+
+<div class="flex justify-between items-center p-4 border-b bg-slate-50">
+
+    <h3 class="font-semibold text-lg text-slate-700">
+        Editar Producto
+    </h3>
+
+    <button onclick="cerrarModal()"
+    class="text-slate-500 hover:text-red-500 text-xl">
+        ✕
+    </button>
+
+</div>
+
+<form id="formEditarProducto"
+onsubmit="event.preventDefault(); guardarCambios();">
+
+<div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+    <div>
+
+        <label class="text-sm text-slate-600">
+            Código
+        </label>
+
+        <input type="text"
+        id="codigoProducto"
+        required
+        class="w-full mt-1 border p-2 rounded-lg">
+
+        <label class="text-sm text-slate-600 mt-3 block">
+            Nombre
+        </label>
+
+        <input type="text"
+        id="nombreProducto"
+        readonly
+        class="w-full mt-1 border p-2 rounded-lg bg-gray-100">
+
+        <label class="text-sm text-slate-600 mt-3 block">
+            Alias
+        </label>
+
+        <input type="text"
+        id="aliasProducto"
+        class="w-full mt-1 border p-2 rounded-lg">
+
+    </div>
+
+    <div>
+
+        <label class="text-sm text-slate-600">
+            Unidad de Medida
+        </label>
+
+        <select id="unidadMedida"
+        class="w-full mt-1 border p-2 rounded-lg">
+
+            <option value="KILOGRAMO">KILOGRAMO</option>
+            <option value="LIBRA">LIBRA</option>
+            <option value="UNIDAD">UNIDAD</option>
+            <option value="LOTE">LOTE</option>
+            <option value="TONELADA">TONELADA</option>
+            <option value="PICOPADA">PICOPADA</option>
+            <option value="JUMBO">JUMBO</option>
+            <option value="GALON">GALON</option>
+            <option value="QUINTAL">QUINTAL</option>
+            <option value="PULGADA">PULGADA</option>
+
+        </select>
+
+        <label class="text-sm text-slate-600 mt-3 block">
+            Precio
+        </label>
+
+        <input type="number"
+        id="precioProducto"
+        min="0"
+        step="0.01"
+        required
+        class="w-full mt-1 border p-2 rounded-lg">
+
+    </div>
+
+</div>
+
+<div class="flex flex-col md:flex-row justify-end gap-3 p-4 border-t bg-slate-50">
+
+    <button type="button"
+    onclick="cerrarModal()"
+    class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+        Cancelar
+    </button>
+
+    <button type="submit"
+    class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white shadow-md">
+        Guardar
+    </button>
+
+</div>
+
+</form>
+
+</div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div id="modalConfirmacion"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-md rounded-xl shadow-lg overflow-hidden">
+
+<div class="p-6 text-center">
+
+    <div class="text-6xl mb-4">
+        ⚠️
+    </div>
+
+    <h3 class="text-xl font-bold text-slate-700">
+        ¿Eliminar Producto?
+    </h3>
+
+    <p class="text-slate-500 mt-2">
+        Esta acción no se puede deshacer.
+    </p>
+
+</div>
+
+<div class="flex flex-col md:flex-row gap-3 p-4 border-t bg-slate-50">
+
+    <button id="btnCancelarEliminar"
+    class="flex-1 px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">
+        Cancelar
+    </button>
+
+    <button id="btnConfirmarEliminar"
+    class="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white">
+        Eliminar
+    </button>
+
+</div>
+
+</div>
+</div>
+
+<!-- MODAL SUCCESS -->
+<div id="modalSuccess"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+
+<div class="p-6 text-center">
+
+    <div class="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-10 h-10 text-green-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+
+            <path stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M5 13l4 4L19 7"/>
+
+        </svg>
+
+    </div>
+
+    <h3 class="text-2xl font-bold text-slate-800">
+        ¡Productos Asignados!
+    </h3>
+
+    <p class="text-slate-500 mt-2">
+        Los productos fueron asignados correctamente.
+    </p>
+
+</div>
+
+<div class="p-4 bg-slate-50 border-t">
+
+    <button
+    onclick="cerrarModalSuccess()"
+    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold transition">
+        Continuar
+    </button>
+
+</div>
+
+</div>
+</div>
+
+<!-- MODAL DELETE SUCCESS -->
+<div id="modalDeleteSuccess"
+class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+<div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+
+<div class="p-6 text-center">
+
+    <div class="w-20 h-20 mx-auto rounded-full bg-red-100 flex items-center justify-center mb-4">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-10 h-10 text-red-600"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+
+            <path stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"/>
+
+        </svg>
+
+    </div>
+
+    <h3 class="text-2xl font-bold text-slate-800">
+        Producto Eliminado
+    </h3>
+
+    <p class="text-slate-500 mt-2">
+        El producto fue eliminado correctamente.
+    </p>
+
+</div>
+
+<div class="p-4 bg-slate-50 border-t">
+
+    <button
+    onclick="cerrarModalDeleteSuccess()"
+    class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold transition">
+        Continuar
+    </button>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+function esc(s) {
+    return String(s ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+
+    const clienteSelect = document.getElementById("cliente");
+    const sucursalSelect = document.getElementById("sucursal");
+
+    sucursalSelect.disabled = true;
+
+    bloquearTabla(true);
+
+    clienteSelect.addEventListener("change", function () {
+
+        const idCliente = this.value;
+
+        sucursalSelect.innerHTML =
+        '<option value="">-- Seleccionar Sucursal --</option>';
+
+        sucursalSelect.disabled = true;
+
+        bloquearTabla(true);
+
+        document.getElementById("tablaAsignadosBody").innerHTML = "";
+
+        if (!idCliente) return;
+
+        fetch(`/Ecoplanet/Cliente/Sucursales/Listar?id=${idCliente}`)
+        .then(res => res.json())
+        .then(data => {
+
+            data.forEach(sucursal => {
+
+                const option = document.createElement("option");
+
+                option.value = sucursal.id;
+                option.textContent = sucursal.nombre;
+
+                sucursalSelect.appendChild(option);
+
+            });
+
+            sucursalSelect.disabled = false;
+
+        })
+        .catch(err => {
+
+            console.error(err);
+
+            alert("Error al cargar sucursales.");
+
+        });
+
+    });
+
+    sucursalSelect.addEventListener("change", function () {
+
+        bloquearTabla(!this.value);
+
+        if (this.value) {
+
+            cargarProductosDisponibles();
+            cargarProductosAsignados();
+
+        }
+
+    });
+
+});
+
+function bloquearTabla(bloquear) {
+
+    const bloqueo = document.getElementById("bloqueoProductos");
+
+    bloqueo.classList.toggle("hidden", !bloquear);
+
+}
+
+function cargarProductosDisponibles() {
+
+    fetch("/Ecoplanet/CargaArticulos")
+    .then(res => res.json())
+    .then(data => {
+
+        const tbody = document.getElementById("tablaDisponiblesBody");
+        const mobile = document.getElementById("productosDisponiblesMobile");
+
+        tbody.innerHTML = "";
+        mobile.innerHTML = "";
+
+        data.forEach(p => {
+
+            const tr = document.createElement("tr");
+
+            tr.className = "border-t";
+
+            tr.innerHTML = `
+                <td class="p-2 text-center">
+                    <input
+                    type="checkbox"
+                    name="producto"
+                    value="${esc(p.id)}"
+                    data-nombre="${esc(p.nombre)}"
+                    data-categoria="${esc(p.Tipo)}"
+                    >
+                </td>
+
+                <td class="p-2">${esc(p.nombre)}</td>
+
+                <td class="p-2">${esc(p.Tipo)}</td>
+            `;
+
+            tbody.appendChild(tr);
+
+            mobile.innerHTML += `
+            <div class="border rounded-lg p-3 shadow-sm">
+
+                <div class="flex justify-between items-start gap-2">
+
+                    <div>
+                        <div class="font-semibold">${esc(p.nombre)}</div>
+                        <div class="text-sm text-slate-500">${esc(p.Tipo)}</div>
+                    </div>
+
+                   <input
+type="checkbox"
+name="producto"
+value="${esc(p.id)}"
+data-codigo="${esc(p.codigo)}"
+data-nombre="${esc(p.nombre)}"
+data-categoria="${esc(p.Tipo)}"
+>
+
+                </div>
+
+            </div>
+            `;
+        });
+
+    });
+
+}
+
+function cargarProductosAsignados() {
+
+    const idSucursal =
+    document.getElementById("sucursal").value;
+
+    if (!idSucursal) return;
+
+    fetch(`/Ecoplanet/ProductosAsignadosCliente?idSucursal=${encodeURIComponent(idSucursal)}`)
+    .then(res => res.json())
+    .then(data => {
+
+        const tbody =
+        document.getElementById("tablaAsignadosBody");
+
+        const mobile =
+        document.getElementById("productosAsignadosMobile");
+
+        tbody.innerHTML = "";
+        mobile.innerHTML = "";
+
+        data.forEach(p => {
+
+            const precioNum = Number(p.precio ?? 0);
+
+            const tr = document.createElement("tr");
+
+            tr.className = "border-t";
+
+            tr.setAttribute("data-id", p.id);
+
+            tr.innerHTML = `
+                <td class="p-2">${esc(p.codigo)}</td>
+                <td class="p-2">${esc(p.nombre)}</td>
+                <td class="p-2">${esc(p.alias ?? "")}</td>
+                <td class="p-2">${esc(p.unidad)}</td>
+                <td class="p-2">Q ${precioNum.toFixed(2)}</td>
+
+                <td class="p-2 text-center">
+
+                    <div class="flex justify-center gap-2">
+
+                        <button
+                        onclick="modificarProducto('${esc(p.id)}')"
+                        class="bg-blue-500 text-white px-2 py-1 rounded">
+                            ✏️
+                        </button>
+
+                        <button
+                        onclick="eliminarProducto('${esc(p.id)}')"
+                        class="bg-red-500 text-white px-2 py-1 rounded">
+                            🗑️
+                        </button>
+
+                    </div>
+
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+
+            mobile.innerHTML += `
+            <div class="border rounded-lg p-3 shadow-sm">
+
+                <div><b>Código:</b> ${esc(p.codigo)}</div>
+                <div><b>Nombre:</b> ${esc(p.nombre)}</div>
+                <div><b>Alias:</b> ${esc(p.alias ?? "")}</div>
+                <div><b>Unidad:</b> ${esc(p.unidad)}</div>
+                <div><b>Precio:</b> Q ${precioNum.toFixed(2)}</div>
+
+                <div class="flex gap-2 pt-3">
+
+                    <button
+                    onclick="modificarProducto('${esc(p.id)}')"
+                    class="flex-1 bg-blue-500 text-white px-3 py-2 rounded">
+                        Editar
+                    </button>
+
+                    <button
+                    onclick="eliminarProducto('${esc(p.id)}')"
+                    class="flex-1 bg-red-500 text-white px-3 py-2 rounded">
+                        Eliminar
+                    </button>
+
+                </div>
+
+            </div>
+            `;
+        });
+
+    });
+
+}
+
+function asignarProductos() {
+
+    const checkboxes =
+    document.querySelectorAll('input[name="producto"]:checked');
+
+    const idCliente =
+    document.getElementById("cliente").value;
+
+    const idSucursal =
+    document.getElementById("sucursal").value;
+
+    if (!idCliente || !idSucursal) {
+
+        alert("Debes seleccionar cliente y sucursal.");
+        return;
+
+    }
+
+    if (checkboxes.length === 0) {
+
+        alert("Selecciona al menos un producto.");
+        return;
+
+    }
+
+    const productos = Array.from(checkboxes).map(cb => ({
+        idproducto: cb.value,
+        idCliente: idCliente,
+        idSucursal: idSucursal,
+        aliasProducto: cb.dataset.nombre,
+        unidaddeMedida: "KILOGRAMO",
+        precio: 0
+    }));
+
+    console.log(productos);
+    fetch("/Ecoplanet/registroProductoCliente", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(productos)
+
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+
+            mostrarModalSuccess();
+
+            checkboxes.forEach(cb => cb.checked = false);
+
+            cargarProductosAsignados();
+
+        } else {
+
+            alert("Error: " + (data.message ?? "Desconocido"));
+
+        }
+
+    });
+
+}
+
+function filtrarTabla(idTabla, filtro) {
+
+    const tabla = document.getElementById(idTabla);
+
+    const texto = (filtro || "").toLowerCase();
+
+    Array.from(tabla.tBodies[0].rows).forEach(row => {
+
+        const visible =
+        Array.from(row.cells).some(td =>
+            td.textContent.toLowerCase().includes(texto)
+        );
+
+        row.style.display = visible ? "" : "none";
+
+    });
+
+}
+
+function modificarProducto(id) {
+
+    const fila =
+    document.querySelector(
+        `#tablaAsignadosBody tr[data-id="${CSS.escape(id)}"]`
+    );
+
+    if (!fila) return;
+
+    document.getElementById("codigoProducto").value =
+    fila.children[0].textContent.trim();
+
+    document.getElementById("nombreProducto").value =
+    fila.children[1].textContent.trim();
+
+    document.getElementById("aliasProducto").value =
+    fila.children[2].textContent.trim();
+
+    document.getElementById("unidadMedida").value =
+    fila.children[3].textContent.trim().toUpperCase();
+
+    document.getElementById("precioProducto").value =
+    fila.children[4].textContent.replace("Q","").trim();
+
+    document.getElementById("formEditarProducto").dataset.id = id;
+
+    document.getElementById("modalEditar")
+    .classList.remove("hidden");
+
+}
+
+function cerrarModal() {
+
+    document.getElementById("modalEditar")
+    .classList.add("hidden");
+
+}
+
+function guardarCambios() {
+
+    const id =
+    document.getElementById("formEditarProducto").dataset.id;
+
+    const codigo =
+    document.getElementById("codigoProducto").value.trim();
+
+    const alias =
+    document.getElementById("aliasProducto").value.trim();
+
+    const unidad =
+    document.getElementById("unidadMedida").value;
+
+    const precio =
+    parseFloat(document.getElementById("precioProducto").value);
+
+    const payload = {
+        id,
+        codigo,
+        alias,
+        unidad,
+        precio
+    };
+
+    fetch("/Ecoplanet/ActualizaProductoCliente", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(payload)
+
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+
+            cerrarModal();
+
+            cargarProductosAsignados();
+
+            alert("Producto actualizado correctamente ✅");
+
+        }
+
+    });
+
+}
+
+let productoEliminarId = null;
+
+function eliminarProducto(id) {
+
+    productoEliminarId = id;
+
+    document.getElementById("modalConfirmacion")
+    .classList.remove("hidden");
+
+}
+
+document.getElementById("btnCancelarEliminar")
+.addEventListener("click", () => {
+
+    productoEliminarId = null;
+
+    document.getElementById("modalConfirmacion")
+    .classList.add("hidden");
+
+});
+
+document.getElementById("btnConfirmarEliminar")
+.addEventListener("click", () => {
+
+    if (!productoEliminarId) return;
+
+    fetch("/Ecoplanet/EliminarProductoCliente", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            id: parseInt(productoEliminarId, 10)
+        })
+
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+
+            cargarProductosAsignados();
+
+            mostrarModalDeleteSuccess();
+
+        }
+
+    })
+    .finally(() => {
+
+        productoEliminarId = null;
+
+        document.getElementById("modalConfirmacion")
+        .classList.add("hidden");
+
+    });
+
+});
+
+function mostrarModalSuccess() {
+
+    document.getElementById("modalSuccess")
+    .classList.remove("hidden");
+
+}
+
+function cerrarModalSuccess() {
+
+    document.getElementById("modalSuccess")
+    .classList.add("hidden");
+
+}
+
+function mostrarModalDeleteSuccess() {
+
+    document.getElementById("modalDeleteSuccess")
+    .classList.remove("hidden");
+
+}
+
+function cerrarModalDeleteSuccess() {
+
+    document.getElementById("modalDeleteSuccess")
+    .classList.add("hidden");
+
+}
+
+</script>
+
+{{end}}

@@ -1,0 +1,139 @@
+
+    :root {
+      --peacock-blue: #007B8A;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: url("/public/img/fondo1.png") no-repeat center center fixed;
+      background-size: cover;
+      color: #f0f0f0;
+    }
+
+    .panel {
+      background-color: rgba(0, 0, 0, 0.6);
+      max-width: 1600px;
+      margin: 40px auto;
+      padding: 30px 35px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(5px);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #ffffff;
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+    }
+
+    .controls label {
+      color: #ffffff;
+    }
+
+    .month-title {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+
+    .day-header {
+      text-align: center;
+      font-weight: bold;
+      padding: 12px 0;
+      background-color: #007b8a;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .day-cell {
+      background: rgba(255, 255, 255, 0.1);
+      min-height: 130px;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+      color: #fff;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    }
+
+    .day-number {
+      font-weight: bold;
+      color: #00d9ff;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    select {
+      padding: 12px 15px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      background-color: #444;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #00d9ff;
+      background-color: #333;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #333;
+      padding: 40px;
+      border-radius: 12px;
+      width: 420px;
+      color: #f0f0f0;
+      text-align: center;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal button {
+      width: 48%;
+      padding: 14px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cancel-button { background-color: #ff4747; }
+    .cancel-button:hover { background-color: #cc3838; }
+    .close-btn { position: absolute; top: 15px; right: 15px; font-size: 26px; cursor: pointer; }
+

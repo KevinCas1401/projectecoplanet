@@ -1,0 +1,76 @@
+
+  :root {
+    --peacock-blue: #007B8A;
+    --bg-overlay: rgba(0, 0, 0, 0.5);
+    --table-bg: #ffffff;
+    --header-bg: #2c3e50;
+    --header-text: #ecf0f1;
+    --text-color: #000000;  /* Cambié el color de texto a negro */
+    --primary: #2980b9;
+    --hover: #ecf0f1;
+    --selected: #dfe6e9;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    background: url("/public/img/fondo1.png") no-repeat center center fixed;
+    background-size: cover;
+    color: var(--text-color);
+  }
+
+  .overlay {
+    background-color: var(--bg-overlay);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--header-text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--table-bg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  thead th {
+    background-color: var(--header-bg);
+    color: var(--header-text);
+    padding: 12px;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  thead input {
+    width: 100%;
+    padding: 6px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    box-sizing: border-box;
+    background-color: #ecf0f1;
+    color: #2c3e50;
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease;
+  }
+
+  tbody tr:hover {
+    background-color: var(--hover);
+  }
+
+  tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #dcdde1;
+    font-size: 13px;
+    color: #000000;  /* Cambié el color del texto a negro */
+  }
+
+  tbody tr.selected {
+    background-color: var(--selected) !important;
+  }

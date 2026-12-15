@@ -1,0 +1,176 @@
+{{define "content"}}
+
+<main class="politica-main">
+
+<section class="politica-wrapper">
+  <div class="politica-container">
+
+    <div class="politica-card">
+
+      <div class="politica-header">
+        <div class="politica-icon">♻️</div>
+        <h1>Política Ambiental</h1>
+        <p>Recicladora Ecoplanet de Guatemala</p>
+      </div>
+
+      <div class="politica-body">
+
+        <p>
+          En Ecoplanet, nos comprometemos a desarrollar nuestras actividades de forma
+          responsable, promoviendo la protección del medio ambiente, la prevención de la
+          contaminación y el uso eficiente de los recursos naturales, integrando la gestión
+          ambiental como un pilar fundamental de nuestras operaciones.
+        </p>
+
+        <p>
+          Reconocemos nuestra responsabilidad frente al impacto ambiental derivado de nuestras
+          actividades administrativas, operativas y de gestión de residuos, por lo que adoptamos
+          los siguientes compromisos:
+        </p>
+
+        <h3>Compromisos Ambientales</h3>
+
+        <ul class="politica-lista">
+          <li>Cumplir con la legislación ambiental vigente, así como con otros requisitos aplicables relacionados con el medio ambiente.</li>
+          <li>Implementar prácticas orientadas a la reducción, reutilización, reciclaje y valorización de residuos, priorizando soluciones ambientalmente seguras.</li>
+          <li>Prevenir la contaminación mediante el manejo adecuado de residuos, sustancias y materiales, garantizando una disposición final responsable.</li>
+          <li>Promover el uso eficiente del agua, la energía y otros recursos, reduciendo consumos innecesarios.</li>
+          <li>Fomentar la capacitación y concientización ambiental de nuestros colaboradores, contratistas y aliados estratégicos.</li>
+          <li>Mejorar de manera continua nuestro desempeño ambiental, mediante la evaluación periódica de nuestros procesos.</li>
+          <li>Apoyar iniciativas que contribuyan al desarrollo sostenible y a la economía circular.</li>
+        </ul>
+
+        <p class="politica-final">
+          Esta Política Ambiental es comunicada a todo el personal de Ecoplanet, y se encuentra
+          disponible para las partes interesadas, reafirmando nuestro compromiso con un entorno
+          más limpio, seguro y sostenible.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<style>
+
+.politica-main{
+  margin-top:120px;
+}
+
+.politica-wrapper{
+  padding: 20px 20px 60px 20px;
+}
+
+.politica-container{
+  max-width: 1000px;
+  margin: auto;
+}
+
+.politica-card{
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.08);
+  border: 1px solid rgba(0,0,0,.05);
+}
+
+.politica-header{
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.politica-icon{
+  font-size:40px;
+  background: rgba(22,163,74,.12);
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 10px;
+}
+
+header,
+header * {
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Arial !important;
+}
+
+.politica-header h1{
+  margin:10px 0 5px;
+  font-size:32px;
+  font-weight:900;
+  color:#0b7a3b;
+}
+
+.politica-header p{
+  color:#64748b;
+  font-weight:600;
+}
+
+.politica-body p{
+  color:#334155;
+  font-weight:500;
+  line-height:1.7;
+}
+
+.politica-body h3{
+  margin-top:25px;
+  font-size:20px;
+  font-weight:900;
+  color:#0b7a3b;
+}
+
+.politica-lista{
+  margin-top:15px;
+  padding-left:20px;
+}
+
+.politica-lista li{
+  margin-bottom:14px;
+  color:#334155;
+  font-weight:500;
+}
+
+.politica-final{
+  margin-top:20px;
+  padding-top:15px;
+  border-top:1px solid rgba(0,0,0,.08);
+  font-weight:600;
+}
+
+@media(max-width:768px){
+
+  .politica-main{
+    margin-top:180px;
+  }
+
+  .politica-card{
+    padding:25px;
+  }
+
+  .politica-header h1{
+    font-size:24px;
+  }
+}
+
+</style>
+
+<script>
+function ajustarEspacio(){
+  const header = document.querySelector("header");
+  const main = document.querySelector("main");
+  if(header && main){
+    main.style.marginTop = header.offsetHeight + "px";
+  }
+}
+
+window.addEventListener("load", ajustarEspacio);
+window.addEventListener("resize", ajustarEspacio);
+</script>
+
+{{end}}

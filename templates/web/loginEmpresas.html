@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Empresas | Ecoplanet</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(120deg,#e6f4ea,#d1fae5);
+padding:20px;
+}
+
+/* formas fondo */
+
+body::before{
+content:"";
+position:absolute;
+width:400px;
+height:400px;
+background:#22c55e;
+border-radius:50%;
+top:-120px;
+left:-120px;
+opacity:0.15;
+}
+
+body::after{
+content:"";
+position:absolute;
+width:300px;
+height:300px;
+background:#16a34a;
+border-radius:50%;
+bottom:-100px;
+right:-100px;
+opacity:0.15;
+}
+
+/* contenedor */
+
+.login-wrapper{
+width:100%;
+max-width:850px;
+min-height:500px;
+display:flex;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+background:white;
+position:relative;
+z-index:2;
+}
+
+/* lado formulario */
+
+.login-left{
+flex:1;
+background:white;
+padding:45px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.login-left h2{
+font-weight:600;
+margin-bottom:5px;
+}
+
+.login-left p{
+color:#64748b;
+font-size:14px;
+margin-bottom:25px;
+}
+
+/* botón volver */
+
+.back-link{
+font-size:13px;
+margin-bottom:20px;
+display:flex;
+align-items:center;
+gap:6px;
+color:#16a34a;
+text-decoration:none;
+font-weight:500;
+}
+
+.back-link:hover{
+text-decoration:underline;
+}
+
+/* inputs */
+
+.form-group{
+margin-bottom:18px;
+position:relative;
+}
+
+.form-group input{
+width:100%;
+padding:14px 40px;
+border:none;
+border-bottom:1px solid #e5e7eb;
+outline:none;
+font-size:14px;
+}
+
+.icon{
+position:absolute;
+left:5px;
+top:12px;
+color:#94a3b8;
+}
+
+/* botón */
+
+.login-btn{
+margin-top:15px;
+padding:13px;
+border:none;
+border-radius:25px;
+background:#16a34a;
+color:white;
+cursor:pointer;
+font-weight:500;
+transition:0.2s;
+}
+
+.login-btn:hover{
+background:#15803d;
+}
+
+/* lado derecho */
+
+.login-right{
+flex:1;
+background:linear-gradient(135deg,#16a34a,#0f766e);
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:40px;
+}
+
+.login-right img{
+height:70px;
+margin-bottom:15px;
+}
+
+.login-right h2{
+font-size:26px;
+margin-bottom:10px;
+}
+
+.login-right p{
+font-size:14px;
+opacity:0.9;
+max-width:260px;
+}
+
+/* responsive */
+
+@media(max-width:768px){
+
+body{
+padding:15px;
+align-items:flex-start;
+}
+
+.login-wrapper{
+flex-direction:column;
+min-height:auto;
+}
+
+.login-left{
+padding:30px 25px;
+}
+
+.login-right{
+padding:30px 20px;
+}
+
+.login-right img{
+height:60px;
+}
+
+.login-left h2{
+font-size:22px;
+}
+
+.login-right h2{
+font-size:22px;
+}
+
+.form-group input{
+font-size:16px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-wrapper">
+
+<!-- LOGIN -->
+
+<div class="login-left">
+
+<a href="https://www.ecoplanetreciclaje.com" class="back-link">
+<i data-lucide="arrow-left"></i>
+Volver al sitio web
+</a>
+
+<h2>Portal Empresas</h2>
+<p>Accede a tu cuenta empresarial</p>
+
+<!-- 🔥 MENSAJE FLASH -->
+{{if .flash_mensaje}}
+<div style="
+background:#fee2e2;
+color:#991b1b;
+padding:10px;
+border-radius:8px;
+font-size:13px;
+margin-bottom:15px;
+border:1px solid #fecaca;">
+{{.flash_mensaje}}
+</div>
+{{end}}
+
+<form action="/Ecoplanet/EmpresaLogin" method="POST">
+
+<div class="form-group">
+<i data-lucide="mail" class="icon"></i>
+<input type="email" name="usuario" placeholder="Correo empresarial" required autocomplete="username">
+</div>
+
+<div class="form-group">
+<i data-lucide="lock" class="icon"></i>
+<input type="password" name="password" placeholder="Contraseña" required autocomplete="current-password">
+</div>
+
+<button class="login-btn">
+Ingresar
+</button>
+
+</form>
+
+</div>
+
+<!-- FRASE AMBIENTAL -->
+
+<div class="login-right">
+
+<img src="/public/img/ecoplanetlogo.png">
+
+<h2>Compromiso Ambiental</h2>
+
+<p>
+Transformamos residuos en oportunidades sostenibles.
+Juntos construimos un futuro más verde con cada tonelada reciclada.
+</p>
+
+</div>
+
+</div>
+
+<script>
+lucide.createIcons();
+
+lucide.createIcons();
+
+// 🔥 evitar volver con cache (bfcache)
+window.addEventListener("pageshow", function(event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
+// 🔥 limpiar contraseña
+document.addEventListener("DOMContentLoaded", function(){
+    const pass = document.querySelector("input[name='password']");
+    if(pass) pass.value = "";
+});
+
+
+
+</script>
+
+</body>
+</html>

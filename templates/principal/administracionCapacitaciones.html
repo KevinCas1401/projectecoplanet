@@ -1,0 +1,862 @@
+{{define "content"}}
+
+<style>
+
+.admin-container{
+width:98%;
+max-width:1500px;
+margin:30px auto;
+}
+
+/* =========================
+HEADER
+========================= */
+
+.header-card{
+background:#fff;
+padding:30px;
+border-radius:24px;
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+margin-bottom:25px;
+}
+
+.header-flex{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.header-card h1{
+margin:0;
+font-size:36px;
+font-weight:800;
+color:#0f172a;
+}
+
+.header-card p{
+margin-top:10px;
+color:#64748b;
+font-size:15px;
+}
+
+/* =========================
+BOTON NUEVO
+========================= */
+
+.btn-new{
+background:#16a34a;
+color:white;
+padding:14px 24px;
+border-radius:14px;
+text-decoration:none;
+font-weight:700;
+transition:.2s;
+display:inline-block;
+}
+
+.btn-new:hover{
+background:#15803d;
+transform:translateY(-2px);
+}
+
+/* =========================
+TABLA
+========================= */
+
+.table-container{
+background:#fff;
+border-radius:24px;
+padding:20px;
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+width:100%;
+box-sizing:border-box;
+overflow-x:auto;
+}
+
+.table-search{
+width:100%;
+padding:14px 18px;
+border:1px solid #dbe2ea;
+border-radius:14px;
+margin-bottom:20px;
+font-size:14px;
+font-family:inherit;
+box-sizing:border-box;
+}
+
+.table-search:focus{
+outline:none;
+border-color:#16a34a;
+box-shadow:0 0 0 4px rgba(22,163,74,.10);
+}
+
+.cap-table{
+width:100%;
+border-collapse:collapse;
+table-layout:fixed;
+}
+
+.cap-table th{
+background:#f8fafc;
+padding:16px;
+text-align:left;
+font-size:14px;
+font-weight:700;
+color:#334155;
+border-bottom:1px solid #e2e8f0;
+}
+
+.cap-table td{
+padding:16px;
+border-bottom:1px solid #e2e8f0;
+vertical-align:middle;
+word-wrap:break-word;
+}
+
+.cap-table tr:hover{
+background:#f8fafc;
+}
+
+/* =========================
+BOTONES
+========================= */
+
+.btn-table{
+padding:8px 12px;
+border-radius:10px;
+text-decoration:none;
+font-size:13px;
+font-weight:700;
+display:inline-block;
+margin-right:6px;
+margin-bottom:6px;
+transition:.2s;
+}
+
+.btn-table:hover{
+transform:translateY(-1px);
+}
+
+.btn-edit{
+background:#dbeafe;
+color:#1d4ed8;
+}
+
+.btn-photo{
+background:#dcfce7;
+color:#15803d;
+}
+
+.btn-delete{
+background:#fee2e2;
+color:#dc2626;
+}
+
+.empty-row{
+text-align:center;
+padding:40px !important;
+color:#64748b;
+font-weight:600;
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+.header-flex{
+flex-direction:column;
+align-items:flex-start;
+}
+
+.cap-table{
+min-width:1000px;
+}
+
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.5);
+z-index:9999;
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:white;
+padding:30px;
+border-radius:24px;
+width:500px;
+max-width:95%;
+}
+
+.modal-content h2{
+margin-top:0;
+}
+
+.form-group{
+margin-bottom:15px;
+}
+
+.form-group label{
+display:block;
+margin-bottom:8px;
+font-weight:700;
+}
+
+.form-group input,
+.form-group textarea{
+width:100%;
+padding:12px;
+border:1px solid #dbe2ea;
+border-radius:12px;
+box-sizing:border-box;
+font-family:inherit;
+}
+
+.modal-buttons{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:20px;
+}
+
+.modal-buttons button{
+padding:12px 20px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:700;
+}
+
+.modal-buttons button[type="submit"]{
+background:#16a34a;
+color:white;
+}
+</style>
+
+<div class="admin-container">
+
+
+<!-- HEADER -->
+
+<div class="header-card">
+
+    <div class="header-flex">
+
+        <div>
+
+            <h1>
+                🎓 Administrar Capacitaciones
+            </h1>
+
+            <p>
+                Cree nuevas capacitaciones y administre las fotografías asociadas.
+            </p>
+
+        </div>
+
+        <a
+href="javascript:void(0)"
+class="btn-new"
+onclick="abrirModal()">
+            ➕ Nueva Capacitación
+        </a>
+
+    </div>
+
+</div>
+
+<!-- TABLA -->
+
+<div class="table-container">
+
+    <input
+        type="text"
+        id="buscarCapacitacion"
+        class="table-search"
+        placeholder="🔍 Buscar capacitación..."
+    >
+
+    <table
+        class="cap-table"
+        id="tablaCapacitaciones"
+    >
+
+        <thead>
+
+            <tr>
+                <th style="width:70px;">ID</th>
+                <th style="width:250px;">Título</th>
+                <th>Descripción</th>
+                <th style="width:280px;">Acciones</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {{range .Capacitaciones}}
+
+            <tr>
+
+                <td>
+                    {{.IDCapacitacion}}
+                </td>
+
+                <td>
+                    {{.Titulo}}
+                </td>
+
+                <td>
+                    {{.Descripcion}}
+                </td>
+
+               <td style="display:none;">
+
+    <input
+    type="hidden"
+    id="fotos_{{.IDCapacitacion}}"
+    value="{{range .Fotos}}{{.IDFoto}}|{{.RutaImagen}};{{end}}">
+
+</td>
+
+                <td>
+
+                    <a
+href="javascript:void(0)"
+class="btn-table btn-edit"
+onclick="editarCapacitacion(
+'{{.IDCapacitacion}}',
+'{{.Titulo}}',
+'{{.Descripcion}}'
+)">
+✏️ Editar
+</a>
+<a
+href="javascript:void(0)"
+class="btn-table btn-photo"
+onclick="abrirModalFotos(
+'{{.IDCapacitacion}}',
+'{{.Titulo}}'
+)">
+📷 Fotografías ({{len .Fotos}})
+</a>
+
+                    <a
+href="javascript:void(0)"
+class="btn-table btn-delete"
+onclick="eliminarCapacitacion('{{.IDCapacitacion}}')">
+🗑 Eliminar
+</a>
+
+                </td>
+
+            </tr>
+
+        {{else}}
+
+            <tr>
+
+                <td
+                    colspan="4"
+                    class="empty-row">
+
+                    No hay capacitaciones registradas
+
+                </td>
+
+            </tr>
+
+        {{end}}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+</div>
+<div id="modalFotos" class="modal">
+
+    <div
+    class="modal-content"
+    style="
+        width:900px;
+        max-width:95%;
+    ">
+
+        <h2 id="tituloModalFotos">
+            Fotografías
+        </h2>
+
+        <div
+        style="
+            display:flex;
+            justify-content:flex-end;
+            margin-bottom:20px;
+        ">
+
+            <button
+type="button"
+class="btn-new"
+onclick="abrirModalNuevaFoto()">
+
+    ➕ Agregar Fotografía
+
+</button>
+
+        </div>
+
+        <table
+        class="cap-table">
+
+            <thead>
+
+                <tr>
+                    <th style="width:80px;">
+                        No
+                    </th>
+
+                    <th>
+                        Fotografía
+                    </th>
+
+                    <th style="width:220px;">
+                        Acciones
+                    </th>
+                </tr>
+
+            </thead>
+
+            <tbody id="tablaFotos">
+
+<tr>
+<td colspan="3" class="empty-row">
+No hay fotografías registradas
+</td>
+</tr>
+
+</tbody>
+
+        </table>
+
+        <div
+        style="
+            text-align:right;
+            margin-top:20px;
+        ">
+
+            <button
+            type="button"
+            onclick="cerrarModalFotos()">
+
+                Cerrar
+
+            </button>
+
+        </div>
+
+    </div>
+    
+
+</div>
+<input
+type="hidden"
+id="jsonFotos">
+<div id="modalCapacitacion" class="modal">
+
+    <div class="modal-content">
+
+        <h2 id="tituloModal">
+    Nueva Capacitación
+</h2>
+
+        <form
+    id="formCapacitacion"
+    action="/Ecoplanet/GuardarCapacitacion"
+    method="POST">
+
+            <input
+type="hidden"
+id="idCapacitacion"
+name="idCapacitacion">
+
+            <div class="form-group">
+
+                <label>Título</label>
+
+                <input
+    id="titulo"
+    type="text"
+    name="titulo"
+    required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Descripción</label>
+
+                <textarea
+    id="descripcion"
+    name="descripcion"
+    rows="5"
+    required></textarea>
+
+            </div>
+
+            <div class="modal-buttons">
+
+                <button
+                    type="button"
+                    onclick="cerrarModal()">
+
+                    Cancelar
+
+                </button>
+
+                <button type="submit">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+<form
+id="formEliminarCapacitacion"
+action="/Ecoplanet/EliminarCapacitacion"
+method="POST"
+style="display:none;">
+
+    <input
+    type="hidden"
+    id="idEliminarCapacitacion"
+    name="idCapacitacion">
+
+</form>
+
+<form
+id="formEliminarFoto"
+action="/Ecoplanet/EliminarFotoCapacitacion"
+method="POST"
+style="display:none;">
+
+    <input
+    type="hidden"
+    id="idEliminarFoto"
+    name="idFoto">
+
+</form>
+
+<div id="modalNuevaFoto" class="modal">
+
+    <div class="modal-content">
+
+        <h2>
+            Agregar Fotografía
+        </h2>
+
+        <form
+        id="formNuevaFoto"
+        action="/Ecoplanet/GuardarFotografiaCapacitacion"
+        method="POST"
+        enctype="multipart/form-data">
+
+            <input
+            type="hidden"
+            id="capacitacionFotoID"
+            name="capacitacion_id">
+
+            <div class="form-group">
+
+                <label>
+                    Seleccionar Imagen
+                </label>
+
+                <input
+                type="file"
+                name="fotografia"
+                accept="image/*"
+                required>
+
+            </div>
+
+            <div class="modal-buttons">
+
+                <button
+                type="button"
+                onclick="cerrarModalNuevaFoto()">
+
+                    Cancelar
+
+                </button>
+
+                <button type="submit">
+
+                    Guardar
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<input
+type="hidden"
+id="idCapacitacionFotos">
+
+<script>
+
+document
+.getElementById("buscarCapacitacion")
+.addEventListener("keyup", function(){
+
+    let filtro = this.value.toLowerCase();
+
+    let filas = document.querySelectorAll(
+        "#tablaCapacitaciones tbody tr"
+    );
+
+    filas.forEach(function(fila){
+
+        let texto = fila.innerText.toLowerCase();
+
+        fila.style.display =
+            texto.includes(filtro)
+            ? ""
+            : "none";
+
+    });
+
+});
+
+function abrirModal(){
+
+	document.getElementById("tituloModal").innerText =
+		"Nueva Capacitación";
+
+	document.getElementById("formCapacitacion").action =
+		"/Ecoplanet/GuardarCapacitacion";
+
+	document.getElementById("idCapacitacion").value = "";
+
+	document.getElementById("titulo").value = "";
+
+	document.getElementById("descripcion").value = "";
+
+	document.getElementById("modalCapacitacion")
+		.style.display = "flex";
+}
+
+function cerrarModal(){
+	document.getElementById("modalCapacitacion").style.display="none";
+}
+
+function abrirModalFotos(
+	idCapacitacion,
+	titulo
+){
+
+	document.getElementById(
+		"idCapacitacionFotos"
+	).value = idCapacitacion;
+
+	document.getElementById(
+		"tituloModalFotos"
+	).innerText =
+		"Fotografías - " + titulo;
+
+	let datosFotos =
+		document.getElementById(
+			"fotos_" + idCapacitacion
+		).value;
+
+        console.log(datosFotos);
+
+	let tabla =
+		document.getElementById(
+			"tablaFotos"
+		);
+
+	tabla.innerHTML = "";
+
+	if(datosFotos.trim() === ""){
+
+		tabla.innerHTML = `
+			<tr>
+				<td colspan="3" class="empty-row">
+					No hay fotografías registradas
+				</td>
+			</tr>
+		`;
+
+	}else{
+
+		let fotos = datosFotos
+			.split(";")
+			.filter(x => x.trim() !== "");
+
+		fotos.forEach((foto,index)=>{
+
+			let partes = foto.split("|");
+
+			let idFoto = partes[0];
+			let ruta = partes[1];
+
+			tabla.innerHTML += `
+				<tr>
+
+					<td>
+						${index+1}
+					</td>
+
+					<td>
+						Foto ${index+1}
+					</td>
+
+					<td>
+
+						<a
+						href="${ruta}"
+						target="_blank"
+						class="btn-table btn-photo">
+
+						👁 Ver
+
+						</a>
+
+                        <a
+href="javascript:void(0)"
+class="btn-table btn-delete"
+onclick="eliminarFoto(${idFoto})">
+
+🗑 Eliminar
+
+</a>
+
+					</td>
+
+				</tr>
+			`;
+
+		});
+
+	}
+
+	document.getElementById(
+		"modalFotos"
+	).style.display = "flex";
+}
+
+function cerrarModalFotos(){
+
+	document.getElementById(
+		"modalFotos"
+	).style.display = "none";
+}
+
+function abrirModalNuevaFoto(){
+
+	document.getElementById(
+		"capacitacionFotoID"
+	).value =
+	document.getElementById(
+		"idCapacitacionFotos"
+	).value;
+
+	document.getElementById(
+		"modalNuevaFoto"
+	).style.display = "flex";
+}
+
+function cerrarModalNuevaFoto(){
+
+	document.getElementById(
+		"modalNuevaFoto"
+	).style.display = "none";
+}
+
+function eliminarCapacitacion(id){
+
+	if(!confirm(
+		"¿Desea eliminar esta capacitación?"
+	)){
+		return;
+	}
+
+	document.getElementById(
+		"idEliminarCapacitacion"
+	).value = id;
+
+	document.getElementById(
+		"formEliminarCapacitacion"
+        
+	).submit();
+}
+
+
+function editarCapacitacion(
+	id,
+	titulo,
+	descripcion
+){
+
+	document.getElementById("tituloModal").innerText =
+		"Editar Capacitación";
+
+	document.getElementById("idCapacitacion").value =
+		id;
+
+	document.getElementById("titulo").value =
+		titulo;
+
+	document.getElementById("descripcion").value =
+		descripcion;
+
+	document.getElementById("formCapacitacion").action =
+		"/Ecoplanet/EditarCapacitacion";
+
+	document.getElementById("modalCapacitacion")
+		.style.display = "flex";
+}
+
+function eliminarFoto(idFoto){
+
+	if(!confirm(
+		"¿Desea eliminar esta fotografía?"
+	)){
+		return;
+	}
+
+	document.getElementById(
+		"idEliminarFoto"
+	).value = idFoto;
+
+	document.getElementById(
+		"formEliminarFoto"
+	).submit();
+}
+</script>
+
+{{end}}

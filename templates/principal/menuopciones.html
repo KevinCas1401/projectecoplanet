@@ -1,0 +1,107 @@
+{{define "menuopciones"}}
+
+<div id="menuContainer">
+  <aside
+    id="sidebar"
+    class="fixed top-0 left-0 w-72 h-full transform -translate-x-full transition-transform duration-300 z-[60] overflow-y-auto"
+    x-data="{ open: null, abrirEnNuevaPestana: false }"
+  >
+<div class="panel h-full rounded-none border-l-0 border-t-0 border-b-0 p-0">
+
+  <div class="flex justify-between items-center px-5 py-4 border-b border-slate-200">
+
+    <div class="flex items-center gap-2">
+      <div class="h-8 w-8 rounded-full grid place-items-center bg-slate-100 border border-slate-200">
+        <span class="text-sm font-extrabold text-slate-700">♻</span>
+      </div>
+
+      <h2 class="text-base font-bold text-slate-800">Menú</h2>
+    </div>
+
+    <button onclick="toggleSidebar()" class="p-2 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-200">
+      <i data-lucide="x" class="w-4 h-4 text-slate-600"></i>
+    </button>
+
+  </div>
+
+  <!-- Switch -->
+  <div class="px-5 py-3 flex items-center justify-between text-sm text-slate-600">
+    <span>Abrir enlaces en nueva pestaña</span>
+
+    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+      <input type="checkbox" @change="abrirEnNuevaPestana = !abrirEnNuevaPestana" class="accent-slate-600 h-4 w-4 rounded">
+      <span>Sí</span>
+    </label>
+  </div>
+
+  <!-- BOTÓN HOME -->
+  <div class="px-5 pb-3">
+    <button
+      @click="abrirEnNuevaPestana ? window.open('/home', '_blank') : window.location.href='/home'"
+      class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-semibold transition"
+    >
+      <i data-lucide="home" class="w-4 h-4"></i>
+      Inicio
+    </button>
+  </div>
+
+  <nav class="px-4 pb-5 space-y-2">
+
+    {{if .accesos}}
+
+      {{range $i, $grupo := .accesos}}
+
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+
+          <button
+            @click="open === {{$i}} ? open = null : open = {{$i}}"
+            class="w-full flex justify-between items-center px-4 py-3 font-semibold text-left hover:bg-slate-50 transition text-slate-700"
+          >
+
+            <span>{{$grupo.Tipo}}</span>
+
+            <i x-show="open !== {{$i}}" data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            <i x-show="open === {{$i}}" data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+
+          </button>
+
+          <div
+            x-show="open === {{$i}}"
+            x-transition
+            class="pl-3 pr-2 pb-3 space-y-1 text-sm"
+            style="display:none;"
+          >
+
+            {{range $grupo.Links}}
+
+            <a
+              href="{{.Enlace}}"
+              @click.prevent="abrirEnNuevaPestana ? window.open('{{.Enlace}}', '_blank') : window.location.href='{{.Enlace}}'"
+              class="block px-3 py-2 rounded-lg hover:bg-slate-100 transition text-slate-600"
+            >
+              {{.Nombre}}
+            </a>
+
+            {{end}}
+
+          </div>
+
+        </div>
+
+      {{end}}
+
+    {{else}}
+
+      <p class="text-slate-500 italic px-2">
+        No tienes accesos autorizados.
+      </p>
+
+    {{end}}
+
+  </nav>
+
+</div>
+
+  </aside>
+</div>
+{{end}}

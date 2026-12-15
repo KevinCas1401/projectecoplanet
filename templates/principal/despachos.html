@@ -1,0 +1,1565 @@
+    {{define "content"}}
+
+    <main class="flex-1 px-3 md:px-6 py-6">
+
+    <div class="w-full">
+    <div class="panel p-4 md:p-6 text-black">
+
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-6">
+
+        <div>
+            <h2 class="text-xl md:text-2xl font-bold">
+                Documentos de Despacho
+            </h2>
+
+            <p class="text-slate-500 text-sm mt-1">
+                Gestión y creación de despachos de materiales
+            </p>
+        </div>
+
+        <button
+        onclick="abrirModalNuevoDespacho()"
+        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 transition">
+            ➕ Nuevo Despacho
+        </button>
+
+    </div>
+
+    <!-- FILTROS -->
+    <div class="bg-white border rounded-2xl p-4 mb-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Fecha Inicio
+            </label>
+
+            <input
+            type="date"
+            id="fechaInicio"
+            class="w-full border rounded-xl p-3 mt-1"
+            >
+
+        </div>
+
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Fecha Fin
+            </label>
+
+            <input
+            type="date"
+            id="fechaFin"
+            class="w-full border rounded-xl p-3 mt-1"
+            >
+
+        </div>
+
+        <div class="flex items-end">
+
+            <button
+            onclick="filtrarPorFechas()"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl p-3 font-semibold">
+                🔍 Filtrar
+            </button>
+
+        </div>
+
+        <div class="flex items-end">
+
+            <button
+            onclick="cargarDespachosHoy()"
+            class="w-full bg-slate-600 hover:bg-slate-700 text-white rounded-xl p-3 font-semibold">
+                📅 Hoy
+            </button>
+
+        </div>
+
+    </div>
+
+    </div>
+    <!-- BUSCADOR -->
+    <div class="mb-6">
+
+        <input
+        type="text"
+        placeholder="Buscar despacho..."
+        oninput="filtrarDespachos(this.value)"
+        class="w-full border rounded-xl p-3"
+        >
+
+    </div>
+
+    <!-- TABLA -->
+    <div class="bg-white border rounded-2xl shadow-sm overflow-hidden">
+
+    <div class="overflow-x-auto hidden md:block">
+
+    <table class="w-full text-sm">
+
+    <thead class="bg-slate-100 text-slate-700">
+
+    <tr>
+
+        <th class="p-3 text-left">No. Despacho</th>
+        <th class="p-3 text-left">Cliente</th>
+        <th class="p-3 text-left">Sucursal</th>
+        <th class="p-3 text-left">Fecha</th>
+        <th class="p-3 text-left">Elaborado Por</th>
+        <th class="p-3 text-left">Estado</th>
+        <th class="p-3 text-center">Acciones</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody id="tablaDespachos">
+
+    {{range .despachos}}
+
+    <tr class="border-t hover:bg-slate-50">
+
+        <td class="p-3 font-semibold">
+        DSP-{{printf "%06d" .Id}}
+        </td>
+
+        <td class="p-3">
+            {{.Cliente}}
+        </td>
+
+        <td class="p-3">
+            {{.Sucursal}}
+        </td>
+
+        <td class="p-3">
+            {{.Fecha}}
+        </td>
+
+        <td class="p-3">
+            {{.Usuario}}
+        </td>
+
+        <td class="p-3">
+
+            {{if eq .Estado "activo"}}
+
+            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                ACTIVO
+            </span>
+
+            {{else}}
+
+            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-semibold">
+                ANULADO
+            </span>
+
+            {{end}}
+
+        </td>
+
+        <td class="p-3">
+
+            <div class="flex justify-center gap-2">
+
+                <button
+                onclick="imprimirDespacho('{{.Id}}')"
+                class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg">
+                    🖨️
+                </button>
+
+                {{if eq .Estado "activo"}}
+
+                <button
+                onclick="abrirModalAnularDespacho('{{.Id}}')"
+                class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg">
+                    ❌
+                </button>
+
+                {{end}}
+
+            </div>
+
+        </td>
+
+    </tr>
+
+    {{end}}
+
+    </tbody>
+
+    </table>
+
+    </div>
+
+    <!-- MOBILE -->
+    <div class="md:hidden p-4 space-y-4" id="despachosMobile">
+
+    {{range .despachos}}
+
+    <div class="border rounded-xl p-4 shadow-sm">
+
+        <div class="flex justify-between items-start">
+
+            <div>
+
+                <div class="font-bold text-lg">
+                DSP-{{printf "%06d" .Id}}
+                </div>
+
+                <div class="text-sm text-slate-500 mt-1">
+                    {{.Cliente}}
+                </div>
+
+                <div class="text-sm text-slate-500">
+                    {{.Sucursal}}
+                </div>
+
+                <div class="text-sm text-slate-500">
+                    {{.Fecha}}
+                </div>
+
+                <div class="text-sm text-slate-500">
+                    {{.Usuario}}
+                </div>
+
+            </div>
+
+            <div>
+
+                {{if eq .Estado "activo"}}
+
+                <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
+                    ACTIVO
+                </span>
+
+                {{else}}
+
+                <span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">
+                    ANULADO
+                </span>
+
+                {{end}}
+
+            </div>
+
+        </div>
+
+        <div class="flex gap-2 mt-4">
+
+            <button
+            onclick="imprimirDespacho('{{.Id}}')"
+            class="flex-1 bg-blue-500 text-white py-2 rounded-lg">
+                Imprimir
+            </button>
+
+            {{if eq .Estado "activo"}}
+
+            <button
+            onclick="abrirModalAnularDespacho('{{.Id}}')"
+            class="flex-1 bg-red-500 text-white py-2 rounded-lg">
+                Anular
+            </button>
+
+            {{end}}
+
+        </div>
+
+    </div>
+
+    {{end}}
+
+    </div>
+
+    </div>
+
+    </div>
+    </div>
+
+    </main>
+
+    <!-- MODAL NUEVO DESPACHO -->
+    <div id="modalNuevoDespacho"
+    class="fixed inset-0 bg-black/50 hidden z-[9999] flex items-center justify-center px-2">
+
+    <div class="bg-white w-full max-w-7xl rounded-2xl shadow-2xl overflow-hidden max-h-[95vh] overflow-y-auto">
+
+    <!-- HEADER -->
+    <div class="flex justify-between items-center p-5 border-b bg-slate-50">
+
+        <div>
+
+            <h3 class="text-2xl font-bold text-slate-800">
+                Nuevo Documento de Despacho
+            </h3>
+
+            <p class="text-sm text-slate-500 mt-1">
+                Crear nuevo despacho de materiales
+            </p>
+
+        </div>
+
+        <button
+        onclick="cerrarModalNuevoDespacho()"
+        class="text-2xl text-slate-500 hover:text-red-500">
+            ✕
+        </button>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="p-5">
+
+    <!-- DATOS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+
+        <!-- CLIENTE -->
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Cliente
+            </label>
+
+            <select
+            id="cliente"
+            class="w-full mt-1 border rounded-xl p-3"
+            >
+
+                <option value="">
+                    -- Seleccionar Cliente --
+                </option>
+
+                {{range .clientes}}
+
+                <option value="{{.Id}}">
+                    {{.Nombre}}
+                </option>
+
+                {{end}}
+
+            </select>
+
+        </div>
+
+        <!-- SUCURSAL -->
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Sucursal
+            </label>
+
+            <select
+            id="sucursal"
+            disabled
+            class="w-full mt-1 border rounded-xl p-3"
+            >
+
+                <option value="">
+                    -- Seleccionar Sucursal --
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- VEHICULO -->
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Vehículo
+            </label>
+
+            <select
+            id="vehiculo"
+            class="w-full mt-1 border rounded-xl p-3"
+            >
+
+                <option value="">
+                    -- Seleccionar Vehículo --
+                </option>
+
+                {{range .vehiculos}}
+
+                <option value="{{.Id}}">
+                    {{.Placa}}
+                </option>
+
+                {{end}}
+
+            </select>
+
+        </div>
+
+        <!-- PILOTO -->
+        <div>
+
+            <label class="text-sm text-slate-600">
+                Piloto
+            </label>
+
+            <select
+            id="piloto"
+            class="w-full mt-1 border rounded-xl p-3"
+            >
+
+                <option value="">
+                    -- Seleccionar Piloto --
+                </option>
+
+                {{range .pilotos}}
+
+                <option value="{{.Id}}">
+                    {{.Nombre}}
+                </option>
+
+                {{end}}
+
+            </select>
+
+        </div>
+
+        <!-- FECHA DESPACHO -->
+<div>
+
+    <label class="text-sm text-slate-600">
+        Fecha Despacho
+    </label>
+
+    <input
+    type="date"
+    id="fechaDespacho"
+    class="w-full mt-1 border rounded-xl p-3"
+    >
+
+</div>
+
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div class="border rounded-2xl overflow-hidden mb-6">
+
+    <div class="bg-slate-100 p-4 flex justify-between items-center">
+
+        <div>
+
+            <h4 class="font-semibold text-slate-700">
+                Productos del Despacho
+            </h4>
+
+        </div>
+
+        <button
+        onclick="abrirModalProductos()"
+        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl">
+            ➕ Agregar Producto
+        </button>
+
+    </div>
+
+    <div class="overflow-x-auto">
+
+    <table class="w-full text-sm">
+
+    <thead class="bg-slate-50">
+
+    <tr>
+
+        <th class="p-3 text-left">Producto</th>
+        <th class="p-3 text-left">Unidad</th>
+        <th class="p-3 text-left">Cantidad</th>
+        <th class="p-3 text-left">Precio</th>
+        <th class="p-3 text-left">Total</th>
+        <th class="p-3 text-center">Acciones</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody id="tablaDetalleDespacho">
+
+    <tr id="filaSinProductos">
+
+        <td colspan="6"
+        class="text-center text-slate-400 p-6">
+            No hay productos agregados
+        </td>
+
+    </tr>
+
+    </tbody>
+
+    </table>
+
+    </div>
+
+    </div>
+
+    <!-- OBSERVACIONES -->
+    <div class="mb-6">
+
+        <label class="text-sm text-slate-600">
+            Observaciones
+        </label>
+
+        <textarea
+        id="observaciones"
+        rows="3"
+        class="w-full mt-1 border rounded-xl p-3 resize-none"
+        placeholder="Observaciones del despacho..."
+        ></textarea>
+
+    </div>
+
+    <!-- TOTAL -->
+    <div class="flex justify-end">
+
+    <div class="bg-slate-100 rounded-2xl p-5 w-full md:w-96">
+
+        <div class="flex justify-between mb-3">
+
+            <span class="font-medium">
+                Total Productos:
+            </span>
+
+            <span id="totalProductos">
+                0
+            </span>
+
+        </div>
+
+        <div class="flex justify-between text-2xl font-bold text-green-700">
+
+            <span>
+                Total:
+            </span>
+
+            <span id="totalGeneral">
+                Q 0.00
+            </span>
+
+        </div>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="flex flex-col md:flex-row justify-end gap-3 p-5 border-t bg-slate-50">
+
+        <button
+        onclick="cerrarModalNuevoDespacho()"
+        class="px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300">
+            Cancelar
+        </button>
+
+        <button
+        onclick="guardarDespacho()"
+        class="px-5 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold">
+            💾 Guardar Despacho
+        </button>
+
+    </div>
+
+    </div>
+    </div>
+
+    <!-- MODAL PRODUCTOS -->
+    <div id="modalProductos"
+    class="fixed inset-0 bg-black/50 hidden z-[99999] flex items-center justify-center px-2">
+
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden">
+
+    <div class="flex justify-between items-center p-4 border-b bg-slate-50">
+
+        <h3 class="text-xl font-bold">
+            Productos Disponibles
+        </h3>
+
+        <button
+        onclick="cerrarModalProductos()"
+        class="text-2xl text-slate-500 hover:text-red-500">
+            ✕
+        </button>
+
+    </div>
+
+    <div class="p-4">
+
+        <input
+        type="text"
+        placeholder="Buscar producto..."
+        oninput="filtrarProductos(this.value)"
+        class="w-full border rounded-xl p-3 mb-4"
+        >
+
+        <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+
+            <table class="w-full text-sm">
+
+                <thead class="bg-slate-100">
+
+                    <tr>
+
+                        <th class="p-3 text-left">
+                            Producto
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Unidad
+                        </th>
+
+                        <th class="p-3 text-left">
+                            Precio
+                        </th>
+
+                        <th class="p-3 text-center">
+                            Acción
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tablaProductosDisponibles"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    </div>
+    </div>
+
+    <!-- MODAL ANULAR DESPACHO -->
+<div id="modalAnularDespacho"
+class="fixed inset-0 hidden z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-red-600 to-red-700 px-6 py-5 text-white">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center">
+
+                    <i data-lucide="shield-alert" class="w-7 h-7"></i>
+
+                </div>
+
+                <div>
+
+                    <h2 class="text-xl font-bold">
+                        Anular Despacho
+                    </h2>
+
+                    <p class="text-red-100 text-sm">
+                        Esta acción requiere autorización.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BODY -->
+        <div class="p-6 space-y-5">
+
+            <input type="hidden" id="idDespachoAnular">
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Usuario Administrador
+                </label>
+
+                <input
+                id="usuarioAnular"
+                type="text"
+                autocomplete="off"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-red-500 outline-none"
+                placeholder="Ingrese el usuario">
+
+                <p id="errorUsuarioAnular"
+                class="hidden mt-2 text-red-600 text-sm"></p>
+
+            </div>
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Contraseña
+                </label>
+
+                <input
+                id="passwordAnular"
+                type="password"
+                autocomplete="new-password"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-red-500 outline-none"
+                placeholder="Ingrese la contraseña">
+
+                <p id="errorPasswordAnular"
+                class="hidden mt-2 text-red-600 text-sm"></p>
+
+            </div>
+
+            <div>
+
+                <label class="block mb-2 font-semibold text-slate-700">
+                    Motivo (Opcional)
+                </label>
+
+                <textarea
+                id="motivoAnular"
+                rows="3"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 resize-none"
+                placeholder="Motivo de la anulación"></textarea>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="border-t bg-slate-50 px-6 py-4 flex justify-end gap-3">
+
+            <button
+            onclick="cerrarModalAnularDespacho()"
+            class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100">
+
+                Cancelar
+
+            </button>
+
+            <button
+            onclick="anularDespacho()"
+            class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
+
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+
+                Anular
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <script>
+
+    let productosDespacho = [];
+
+    function abrirModalNuevoDespacho() {
+
+    document.getElementById("modalNuevoDespacho")
+    .classList.remove("hidden");
+
+    // FECHA ACTUAL
+    const hoy = new Date()
+    .toISOString()
+    .split("T")[0];
+
+    document.getElementById("fechaDespacho").value = hoy;
+
+}
+
+    function cerrarModalNuevoDespacho() {
+
+        document.getElementById("modalNuevoDespacho")
+        .classList.add("hidden");
+
+        productosDespacho = [];
+
+        renderProductos();
+
+    }
+
+    function abrirModalProductos() {
+
+        const sucursal =
+        document.getElementById("sucursal").value;
+
+        if (!sucursal) {
+
+            alert("Seleccione una sucursal.");
+            return;
+
+        }
+
+        const vehiculo =
+        document.getElementById("vehiculo").value;
+
+        const piloto =
+        document.getElementById("piloto").value;
+
+        if (!vehiculo) {
+
+            alert("Seleccione vehículo.");
+            return;
+
+        }
+
+        if (!piloto) {
+
+            alert("Seleccione piloto.");
+            return;
+
+        }
+
+        cargarProductosCliente();
+
+        document.getElementById("modalProductos")
+        .classList.remove("hidden");
+
+    }
+
+    function cerrarModalProductos() {
+
+        document.getElementById("modalProductos")
+        .classList.add("hidden");
+
+    }
+
+    document.getElementById("cliente")
+    .addEventListener("change", function() {
+
+        const idCliente = this.value;
+        // LIMPIAR PRODUCTOS AL CAMBIAR CLIENTE
+productosDespacho = [];
+
+renderProductos();
+document.getElementById("sucursal")
+.addEventListener("change", function() {
+
+    productosDespacho = [];
+
+    renderProductos();
+
+});
+
+        const sucursal =
+        document.getElementById("sucursal");
+
+        sucursal.innerHTML =
+        '<option value="">-- Seleccionar Sucursal --</option>';
+
+        sucursal.disabled = true;
+
+        if (!idCliente) return;
+
+        fetch(`/Ecoplanet/ObtenerSucursalesCliente?id=${idCliente}`)
+        .then(res => res.json())
+        .then(data => {
+
+            data.forEach(s => {
+
+                sucursal.innerHTML += `
+                <option value="${s.id}">
+                    ${s.nombre}
+                </option>
+                `;
+
+            });
+
+            sucursal.disabled = false;
+
+        });
+
+    });
+
+    function cargarProductosCliente() {
+
+        const idSucursal =
+        document.getElementById("sucursal").value;
+
+       fetch(`/Ecoplanet/ObtenerProductosDespacho?idSucursal=${idSucursal}`)
+        .then(res => res.json())
+        .then(data => {
+
+            const tbody =
+            document.getElementById("tablaProductosDisponibles");
+
+            tbody.innerHTML = "";
+
+            data.forEach(p => {
+
+                tbody.innerHTML += `
+                <tr class="border-t">
+
+                    <td class="p-3">
+                        ${p.nombre}
+                    </td>
+
+                    <td class="p-3">
+                        ${p.unidad}
+                    </td>
+
+                    <td class="p-3">
+                        Q ${parseFloat(p.precio).toFixed(2)}
+                    </td>
+
+                    <td class="p-3 text-center">
+
+                        <button
+                        onclick='agregarProducto(${JSON.stringify(p)})'
+                        class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-lg">
+                            Agregar
+                        </button>
+
+                    </td>
+
+                </tr>
+                `;
+
+            });
+
+        });
+
+    }
+
+    function agregarProducto(producto) {
+
+        const existe = productosDespacho.find(
+            p => p.id === producto.id
+        );
+
+        if (existe) {
+
+            alert("Este producto ya fue agregado.");
+            return;
+
+        }
+
+        cerrarModalProductos();
+
+        document.getElementById("filaSinProductos")
+        ?.remove();
+
+        productosDespacho.push({
+            ...producto,
+            cantidad: 1
+        });
+
+        renderProductos();
+
+    }
+
+    function renderProductos() {
+
+        const tbody =
+        document.getElementById("tablaDetalleDespacho");
+
+        tbody.innerHTML = "";
+
+        if (productosDespacho.length === 0) {
+
+            tbody.innerHTML = `
+            <tr id="filaSinProductos">
+
+                <td colspan="6"
+                class="text-center text-slate-400 p-6">
+                    No hay productos agregados
+                </td>
+
+            </tr>
+            `;
+
+            document.getElementById("totalProductos")
+            .innerText = "0";
+
+            document.getElementById("totalGeneral")
+            .innerText = "Q 0.00";
+
+            return;
+
+        }
+
+        let totalGeneral = 0;
+
+        productosDespacho.forEach((p, index) => {
+
+            const cantidad =
+            parseFloat(p.cantidad || 0);
+
+            const precio =
+            parseFloat(p.precio || 0);
+
+            const total = cantidad * precio;
+
+            totalGeneral += total;
+
+            tbody.innerHTML += `
+            <tr class="border-t">
+
+                <td class="p-3">
+
+                    <div class="font-semibold">
+                        ${p.nombre}
+                    </div>
+
+                    <div class="text-xs text-slate-500">
+                        ${p.alias ?? ""}
+                    </div>
+
+                </td>
+
+                <td class="p-3">
+
+                    <select
+                    onchange="cambiarUnidad(${index}, this.value)"
+                    class="border rounded-lg p-2">
+
+                        <option value="KILOGRAMO"
+                        ${p.unidad === "KILOGRAMO" ? "selected" : ""}>
+                            KILOGRAMO
+                        </option>
+
+                        <option value="LIBRA"
+                        ${p.unidad === "LIBRA" ? "selected" : ""}>
+                            LIBRA
+                        </option>
+
+                        <option value="UNIDAD"
+                        ${p.unidad === "UNIDAD" ? "selected" : ""}>
+                            UNIDAD
+                        </option>
+
+                        <option value="TONELADA"
+                        ${p.unidad === "TONELADA" ? "selected" : ""}>
+                            TONELADA
+                        </option>
+
+                    </select>
+
+                </td>
+
+                <td class="p-3">
+
+                    <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    value="${cantidad}"
+                    onchange="cambiarCantidad(${index}, this.value)"
+                    class="border rounded-lg p-2 w-28"
+                    >
+
+                </td>
+
+                <td class="p-3">
+
+                    <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="${precio}"
+                    onchange="cambiarPrecio(${index}, this.value)"
+                    class="border rounded-lg p-2 w-28"
+                    >
+
+                </td>
+
+                <td class="p-3 font-semibold text-green-700">
+
+                    Q ${total.toFixed(2)}
+
+                </td>
+
+                <td class="p-3 text-center">
+
+                    <button
+                    onclick="eliminarProducto(${index})"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg">
+                        🗑️
+                    </button>
+
+                </td>
+
+            </tr>
+            `;
+
+        });
+
+        document.getElementById("totalProductos")
+        .innerText = productosDespacho.length;
+
+        document.getElementById("totalGeneral")
+        .innerText = `Q ${totalGeneral.toFixed(2)}`;
+
+    }
+
+    function cambiarCantidad(index, value) {
+
+        productosDespacho[index].cantidad =
+        parseFloat(value);
+
+        renderProductos();
+
+    }
+
+    function cambiarPrecio(index, value) {
+
+        productosDespacho[index].precio =
+        parseFloat(value);
+
+        renderProductos();
+
+    }
+
+    function cambiarUnidad(index, value) {
+
+        productosDespacho[index].unidad = value;
+
+    }
+
+    function eliminarProducto(index) {
+
+        productosDespacho.splice(index, 1);
+
+        renderProductos();
+
+    }
+
+    function guardarDespacho() {
+
+        const cliente =
+        document.getElementById("cliente").value;
+
+        const sucursal =
+        document.getElementById("sucursal").value;
+
+        const vehiculo =
+        document.getElementById("vehiculo").value;
+
+        const piloto =
+        document.getElementById("piloto").value;
+
+        if (!cliente) {
+
+            alert("Seleccione cliente.");
+            return;
+
+        }
+
+        if (!sucursal) {
+
+            alert("Seleccione sucursal.");
+            return;
+
+        }
+
+        if (!vehiculo) {
+
+            alert("Seleccione vehículo.");
+            return;
+
+        }
+
+        if (!piloto) {
+
+            alert("Seleccione piloto.");
+            return;
+
+        }
+
+        if (productosDespacho.length === 0) {
+
+            alert("Agregue productos.");
+            return;
+
+        }
+
+        const payload = {
+
+            cliente: cliente,
+
+            sucursal: sucursal,
+
+            vehiculo: vehiculo,
+
+            piloto: piloto,
+            fecha:
+document.getElementById("fechaDespacho").value,
+
+            observaciones:
+            document.getElementById("observaciones").value,
+
+            detalle: productosDespacho
+
+        };
+
+    fetch("/Ecoplanet/GuardarDespacho", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(payload)
+
+    })
+    .then(async response => {
+
+        const data = await response.json();
+
+        if (data.success) {
+
+            // ABRIR PDF
+            window.open(
+                `/Ecoplanet/PDFDespacho?id=${data.id}`,
+                "_blank"
+            );
+
+            // CERRAR MODAL
+            cerrarModalNuevoDespacho();
+
+            // LIMPIAR FORMULARIO
+            document.getElementById("cliente").value = "";
+
+            document.getElementById("sucursal").innerHTML =
+            '<option value="">-- Seleccionar Sucursal --</option>';
+
+            document.getElementById("sucursal").disabled = true;
+
+            document.getElementById("vehiculo").value = "";
+
+            document.getElementById("piloto").value = "";
+
+            document.getElementById("observaciones").value = "";
+
+            productosDespacho = [];
+
+            renderProductos();
+
+            // ACTUALIZAR TABLA
+            actualizarTablaDespachos();
+
+        } else {
+
+            alert("No se pudo guardar.");
+
+        }
+
+    })
+    .catch(error => {
+
+        console.error(error);
+
+        alert("Error al guardar despacho.");
+
+    });
+    }
+
+    function imprimirDespacho(id) {
+
+        window.open(`/Ecoplanet/PDFDespacho?id=${id}`);
+
+    }
+
+    
+    function filtrarDespachos(valor) {
+
+        const texto = valor.toLowerCase();
+
+        document.querySelectorAll("#tablaDespachos tr")
+        .forEach(row => {
+
+            row.style.display =
+            row.innerText.toLowerCase().includes(texto)
+            ? ""
+            : "none";
+
+        });
+
+    }
+
+    function filtrarProductos(valor) {
+
+        const texto = valor.toLowerCase();
+
+        document.querySelectorAll("#tablaProductosDisponibles tr")
+        .forEach(row => {
+
+            row.style.display =
+            row.innerText.toLowerCase().includes(texto)
+            ? ""
+            : "none";
+
+        });
+
+    }
+
+    function actualizarTablaDespachos() {
+
+        fetch("/Ecoplanet/Despachos")
+        .then(res => res.text())
+        .then(html => {
+
+            const parser = new DOMParser();
+
+            const doc = parser.parseFromString(html, "text/html");
+
+            const nuevaTabla =
+            doc.getElementById("tablaDespachos");
+
+            const nuevaTablaMobile =
+            doc.getElementById("despachosMobile");
+
+            if (nuevaTabla) {
+
+                document.getElementById("tablaDespachos")
+                .innerHTML = nuevaTabla.innerHTML;
+
+            }
+
+            if (nuevaTablaMobile) {
+
+                document.getElementById("despachosMobile")
+                .innerHTML = nuevaTablaMobile.innerHTML;
+
+            }
+
+        });
+
+    }
+
+    // ===============================
+    // FECHA ACTUAL
+    // ===============================
+
+    function obtenerFechaActual() {
+
+        const hoy = new Date();
+
+        return hoy.toISOString().split("T")[0];
+
+    }
+
+    // ===============================
+    // CARGAR HOY
+    // ===============================
+
+    function cargarDespachosHoy() {
+
+        const hoy = obtenerFechaActual();
+
+        document.getElementById("fechaInicio").value = hoy;
+
+        document.getElementById("fechaFin").value = hoy;
+
+        filtrarPorFechas();
+
+    }
+
+    // ===============================
+    // FILTRAR
+    // ===============================
+
+    function filtrarPorFechas() {
+
+        const inicio =
+        document.getElementById("fechaInicio").value;
+
+        const fin =
+        document.getElementById("fechaFin").value;
+
+        fetch(`/Ecoplanet/Despachos?inicio=${inicio}&fin=${fin}`)
+        .then(res => res.text())
+        .then(html => {
+
+            const parser = new DOMParser();
+
+            const doc =
+            parser.parseFromString(html, "text/html");
+
+            const nuevaTabla =
+            doc.getElementById("tablaDespachos");
+
+            const nuevaTablaMobile =
+            doc.getElementById("despachosMobile");
+
+            if (nuevaTabla) {
+
+                document.getElementById("tablaDespachos")
+                .innerHTML = nuevaTabla.innerHTML;
+
+            }
+
+            if (nuevaTablaMobile) {
+
+                document.getElementById("despachosMobile")
+                .innerHTML = nuevaTablaMobile.innerHTML;
+
+            }
+
+        });
+
+    }
+
+    // ===============================
+    // INICIO
+    // ===============================
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        cargarDespachosHoy();
+
+    });
+
+    function abrirModalAnularDespacho(id){
+
+    document.getElementById("idDespachoAnular").value=id;
+
+    document.getElementById("usuarioAnular").value="";
+    document.getElementById("passwordAnular").value="";
+    document.getElementById("motivoAnular").value="";
+
+    limpiarErroresAnulacion();
+
+    document.getElementById("modalAnularDespacho")
+    .classList.remove("hidden");
+
+    lucide.createIcons();
+
+    setTimeout(()=>{
+        document.getElementById("usuarioAnular").focus();
+    },100);
+
+}
+
+function cerrarModalAnularDespacho(){
+
+    document.getElementById("modalAnularDespacho")
+    .classList.add("hidden");
+
+}
+
+function limpiarErroresAnulacion(){
+
+    ["usuarioAnular","passwordAnular"].forEach(id=>{
+
+        const input=document.getElementById(id);
+
+        input.classList.remove(
+            "border-red-500",
+            "ring-2",
+            "ring-red-200"
+        );
+
+        input.classList.add("border-slate-300");
+
+    });
+
+    document.getElementById("errorUsuarioAnular").classList.add("hidden");
+    document.getElementById("errorPasswordAnular").classList.add("hidden");
+
+}
+
+function anularDespacho() {
+
+    limpiarErroresAnulacion();
+
+    const id = document.getElementById("idDespachoAnular").value;
+    const usuario = document.getElementById("usuarioAnular").value.trim();
+    const password = document.getElementById("passwordAnular").value;
+    const motivo = document.getElementById("motivoAnular").value.trim();
+
+    if (usuario === "") {
+
+        document.getElementById("usuarioAnular")
+            .classList.add("border-red-500", "ring-2", "ring-red-200");
+
+        const error = document.getElementById("errorUsuarioAnular");
+        error.innerText = "Ingrese el usuario.";
+        error.classList.remove("hidden");
+        return;
+    }
+
+    if (password === "") {
+
+        document.getElementById("passwordAnular")
+            .classList.add("border-red-500", "ring-2", "ring-red-200");
+
+        const error = document.getElementById("errorPasswordAnular");
+        error.innerText = "Ingrese la contraseña.";
+        error.classList.remove("hidden");
+        return;
+    }
+
+    const datos = new FormData();
+
+    datos.append("id", id);
+    datos.append("usuario", usuario);
+    datos.append("password", password);
+    datos.append("motivo", motivo);
+
+    const boton = event.target;
+
+    boton.disabled = true;
+    boton.innerHTML = "Anulando...";
+
+    fetch("/Ecoplanet/AnularDespacho", {
+        method: "POST",
+        body: datos
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        boton.disabled = false;
+        boton.innerHTML = `
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Anular
+        `;
+
+        lucide.createIcons();
+
+        if (!data.ok) {
+
+            document.getElementById("passwordAnular")
+                .classList.add("border-red-500", "ring-2", "ring-red-200");
+
+            const error = document.getElementById("errorPasswordAnular");
+            error.innerText = data.mensaje;
+            error.classList.remove("hidden");
+
+            return;
+        }
+
+        cerrarModalAnularDespacho();
+
+        setTimeout(() => {
+
+            filtrarPorFechas();
+
+            mostrarToast(data.mensaje, "success");
+
+        }, 300);
+
+    })
+    .catch(() => {
+
+        boton.disabled = false;
+        boton.innerHTML = `
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Anular
+        `;
+
+        lucide.createIcons();
+
+        mostrarToast("Ocurrió un error al anular el despacho.", "error");
+
+    });
+
+}
+ </script>
+
+    {{end}}
